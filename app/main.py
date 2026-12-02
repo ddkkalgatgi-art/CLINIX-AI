@@ -43,10 +43,14 @@ class PatientInfo(BaseModel):
     mobile: Optional[str] = None
     email: Optional[str] = None
     language: Optional[str] = "en"
+    lang: Optional[str] = None
     department: Optional[str] = None
-    chief_complaint: Optional[str] = None
+    chief_complaint: Optional[Union[str, List[str]]] = None
+    chief_complaints: Optional[List[str]] = None
     custom_complaint: Optional[str] = None
-    existing_conditions: Optional[List[str]] = None
+    existing_conditions: Optional[Union[str, List[str]]] = None
+    allergies: Optional[Union[str, List[str]]] = None
+    current_medicines: Optional[Union[str, List[str]]] = None
 
 class TriageStepRequest(BaseModel):
     history: List[Dict[str, Any]] = []
@@ -55,10 +59,13 @@ class TriageStepRequest(BaseModel):
     selected_labels: Optional[Union[str, List[str]]] = None
     patient: Optional[Dict[str, Any]] = None
     language: Optional[str] = "en"
+    lang: Optional[str] = None
 
 class MedicineRequest(BaseModel):
     summary: Dict[str, Any]
     language: Optional[str] = "en"
+    lang: Optional[str] = None
+    patient: Optional[Dict[str, Any]] = None
 
 class TranslateRequest(BaseModel):
     text: str
@@ -95,18 +102,22 @@ def root():
 # ----------------- Triage AI Endpoints -----------------
 
 @app.get("/api/chat/init")
-def chat_init():
+def chat_init(lang: Optional[str] = "en", language: Optional[str] = None):
     """Initializes the triage session with the root question and options."""
+    active_lang = lang or language or "en"
     root_node = TRIAGE_GRAPH["root"]
     return {
         "status": "success",
         "data": {
             "type": "question",
+            "question_id": root_node.get("question_id", "q_root"),
+            "question_ids": [root_node.get("question_id", "q_root")],
             "question": root_node["question"],
             "step": root_node["step"],
             "total_steps": root_node["total_steps"],
             "is_multi_select": root_node["is_multi_select"],
-            "options": root_node["options"]
+            "options": root_node["options"],
+            "lang": active_lang
         }
     }
 
@@ -115,12 +126,13 @@ def chat_init():
 def chat_next(req: TriageStepRequest):
     """Processes the patient's selected symptoms and yields next question or diagnostic summary."""
     try:
+        active_lang = req.lang or req.language or "en"
         result = process_triage_step(
             history=req.history,
             current_step=req.current_step,
             selected_id=req.selected_id,
             patient=req.patient,
-            language=req.language or "en"
+            language=active_lang
         )
         return {"status": "success", "data": result}
     except Exception as e:
@@ -134,7 +146,8 @@ def request_medicine(req: MedicineRequest):
     Returns safe OTC medications, strict dosage guidelines, and medical contraindications.
     """
     try:
-        med_info = get_medicines_advice(req.summary)
+        active_lang = req.lang or req.language or "en"
+        med_info = get_medicines_advice(req.summary, language=active_lang, patient=req.patient)
         return {"status": "success", "data": med_info}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -12,14 +12,88 @@ const App = {
     this.initTheme();
     this.initVoice();
     this.checkAISettings();
+    this.updateGlobalLanguageUI();
 
-    // Read URL hash for direct view navigation
+    // Open directly on Step 1 (Choose language) of the patient flow unless #doctor or #landing is explicitly requested
     const hash = window.location.hash.replace('#', '');
-    if (hash === 'patient' || hash === 'doctor') {
+    if (hash === 'doctor' || hash === 'landing') {
       this.showView(hash);
     } else {
-      this.showView('landing');
+      if (typeof IntakeState !== 'undefined') {
+        IntakeState.currentStep = 1;
+      }
+      this.showView('patient');
     }
+  },
+
+  // ---------------- Multilingual UI Sync & Mid-Flow Re-Render ----------------
+  changeLanguage(langCode) {
+    if (typeof appState !== 'undefined') {
+      appState.lang = langCode || 'en';
+    }
+    this.updateGlobalLanguageUI();
+
+    // Re-render current active view without losing any selections
+    if (this.currentView === 'patient') {
+      const step = (typeof IntakeState !== 'undefined' && IntakeState.currentStep) ? IntakeState.currentStep : 1;
+      if (typeof Intake !== 'undefined') {
+        Intake.updateProgressBar(step);
+        if (step <= 4) {
+          Intake.renderIntakeScreen(step);
+        } else if (typeof Triage !== 'undefined') {
+          Triage.rerenderCurrentScreen();
+        }
+      }
+    } else if (this.currentView === 'doctor') {
+      if (typeof Doctors !== 'undefined') {
+        Doctors.renderDoctors(Doctors.allDoctors);
+      }
+    }
+  },
+
+  updateGlobalLanguageUI() {
+    if (typeof t !== 'function') return;
+
+    const patientLabel = t('portal_patient');
+    const doctorLabel = t('portal_doctor');
+
+    document.title = `CLINIX AI - ${patientLabel} & ${doctorLabel}`;
+
+    const setEl = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+
+    setEl('brand-badge', t('brand_badge'));
+    setEl('brand-subtitle', t('brand_subtitle'));
+
+    setEl('landing-patient-title', patientLabel);
+    setEl('landing-doctor-title', doctorLabel);
+    setEl('landing-patient-btn-text', t('portal_patient_btn'));
+    setEl('landing-doctor-btn-text', t('portal_doctor_btn'));
+
+    setEl('triage-header-title', t('triage_header_title'));
+    setEl('triage-header-sub', t('triage_header_sub'));
+    setEl('triage-restart-btn', t('restartBtn'));
+
+    setEl('doctor-header-title', t('doctor_header_title'));
+    setEl('doctor-header-sub', t('doctor_header_sub'));
+    setEl('doctor-add-btn', t('doc_add_btn'));
+    setEl('doctor-sample-btn', t('doc_sample_btn'));
+    setEl('doctor-clear-btn', t('doc_clear_btn'));
+
+    setEl('doc-spec-all', t('doc_spec_all'));
+    setEl('doc-spec-gp', t('doc_spec_gp'));
+    setEl('doc-spec-ped', t('doc_spec_ped'));
+    setEl('doc-spec-pul', t('doc_spec_pul'));
+    setEl('doc-spec-im', t('doc_spec_im'));
+    setEl('doc-spec-ent', t('doc_spec_ent'));
+
+    const docSearch = document.getElementById('doctor-search-input');
+    if (docSearch) docSearch.placeholder = t('doc_search_ph');
+
+    this.updateVoiceUI();
+    this.updateThemeUI();
   },
 
   // ---------------- View Management ----------------
@@ -94,11 +168,11 @@ const App = {
       if (this.voiceEnabled) {
         btn.classList.add('active-voice');
         icon.textContent = '🔊';
-        btn.title = "Voice Narration is ON (AI speaks questions). Click to mute.";
+        btn.title = typeof t === 'function' ? t('voice_on_title') : "Voice Narration is ON. Click to mute.";
       } else {
         btn.classList.remove('active-voice');
         icon.textContent = '🔇';
-        btn.title = "Voice Narration is MUTED. Click to enable.";
+        btn.title = typeof t === 'function' ? t('voice_off_title') : "Voice Narration is MUTED. Click to enable.";
       }
     }
   },
@@ -141,7 +215,7 @@ const App = {
 
     if (!cleanText) return;
 
-    const targetLang = langCode || (typeof IntakeState !== 'undefined' ? IntakeState.getVoiceLang() : 'en-IN');
+    const targetLang = langCode || (typeof appState !== 'undefined' ? appState.getVoiceLang() : 'en-IN');
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.rate = 0.9; // Slow, calm speaking rate matching soothing clinical design
@@ -192,19 +266,25 @@ const App = {
     const savedTheme = localStorage.getItem('clinix_theme');
     if (savedTheme === 'dark') {
       document.body.classList.add('eye-care-dark');
-      const themeBtn = document.getElementById('theme-toggle-btn');
-      if (themeBtn) themeBtn.textContent = '☀️';
+    }
+    this.updateThemeUI();
+  },
+
+  updateThemeUI() {
+    const isDark = document.body.classList.contains('eye-care-dark');
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    if (themeBtn) {
+      themeBtn.textContent = isDark ? '☀️' : '🌙';
+      themeBtn.title = typeof t === 'function'
+        ? (isDark ? t('theme_dark_title') : t('theme_light_title'))
+        : (isDark ? "Switch to Soothing Light Mode" : "Switch to Eye-Comfort Night Mode");
     }
   },
 
   toggleTheme() {
     const isDark = document.body.classList.toggle('eye-care-dark');
     localStorage.setItem('clinix_theme', isDark ? 'dark' : 'light');
-    const themeBtn = document.getElementById('theme-toggle-btn');
-    if (themeBtn) {
-      themeBtn.textContent = isDark ? '☀️' : '🌙';
-      themeBtn.title = isDark ? "Switch to Soothing Light Mode" : "Switch to Eye-Comfort Night Mode";
-    }
+    this.updateThemeUI();
   },
 
   // ---------------- Modals ----------------

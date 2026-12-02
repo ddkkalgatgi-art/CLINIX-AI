@@ -1,54 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLINIX AI - Clinical Medical Triage & Doctor Portal</title>
+  <title>CLINIX AI - Patient Sign In & Doctor Sign In</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
+
 <body>
 
-  <!-- Top Navigation Bar -->
+  <!-- Top Navigation Bar (Clean: Brand left, Voice & Night Mode right) -->
   <header class="navbar">
-    <div class="brand-container" onclick="App.showView('landing')">
+    <div class="brand-container"
+      onclick="App.showView('patient'); if (typeof Intake !== 'undefined') Intake.goToStep(1);">
       <div class="brand-logo">🩺</div>
       <div class="brand-text">
-        <h1>CLINIX AI <span class="brand-badge">Medical Triage</span></h1>
-        <span class="brand-subtitle">AI-Powered Symptom Recognition & Local Health Directory</span>
+        <h1>
+          CLINIX AI
+          <span class="brand-badge" id="brand-badge">Medical Triage</span>
+          <span class="header-pulse-wrap" aria-hidden="true">
+            <svg class="ecg-svg" width="64" height="24" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+              <path class="ecg-track" pathLength="100"
+                d="M 0 13 L 16 13 L 19 10 L 22 13 L 25 13 L 27 16 L 31 3 L 35 21 L 38 13 L 43 13 L 46 9.5 L 50 13 L 64 13" />
+              <path class="ecg-pulse" pathLength="100"
+                d="M 0 13 L 16 13 L 19 10 L 22 13 L 25 13 L 27 16 L 31 3 L 35 21 L 38 13 L 43 13 L 46 9.5 L 50 13 L 64 13" />
+            </svg>
+            <span class="live-dot"></span>
+          </span>
+        </h1>
+        <span class="brand-subtitle" id="brand-subtitle">AI-Powered Symptom Recognition & Local Health Directory</span>
       </div>
     </div>
 
-    <!-- Center Portal Switcher -->
-    <nav class="portal-switcher">
-      <button class="portal-tab-btn" id="tab-landing" onclick="App.showView('landing')">
-        <span>🏠 Home</span>
-      </button>
-      <button class="portal-tab-btn" id="tab-patient" onclick="App.showView('patient')">
-        <span>🏥 Patient Portal</span>
-      </button>
-      <button class="portal-tab-btn" id="tab-doctor" onclick="App.showView('doctor')">
-        <span>👨‍⚕️ Doctor Portal</span>
-      </button>
-    </nav>
-
-    <!-- Right Controls: Voice Toggle, Eye-Care Night Mode, AI Settings -->
+    <!-- Right Controls: Voice Toggle & Eye-Care Night Mode -->
     <div class="nav-actions">
       <!-- Voice / Speech Toggle -->
-      <button class="icon-btn active-voice" id="voice-toggle-btn" title="Toggle AI Voice Narration (Web Speech TTS)" onclick="App.toggleVoice()">
+      <button type="button" class="icon-btn active-voice" id="voice-toggle-btn"
+        title="Voice Narration is ON. Click to mute." aria-label="Toggle Voice Narration" onclick="App.toggleVoice()">
         <span id="voice-icon">🔊</span>
       </button>
 
       <!-- Eye-Care Theme Toggle -->
-      <button class="icon-btn" id="theme-toggle-btn" title="Toggle Eye-Comfort Night Mode" onclick="App.toggleTheme()">
+      <button type="button" class="icon-btn" id="theme-toggle-btn" title="Switch to Eye-Comfort Night Mode"
+        aria-label="Toggle Eye-Comfort Night Mode" onclick="App.toggleTheme()">
         🌙
-      </button>
-
-      <!-- AI Settings Modal Button -->
-      <button class="icon-btn" id="settings-btn" title="AI Model Configuration (Gemini API Key)" onclick="App.openModal('settings-modal')">
-        ⚙️
       </button>
     </div>
   </header>
@@ -67,73 +68,32 @@
         Gentle, intelligent healthcare guidance <span>when you need it most</span>
       </h2>
       <p class="landing-desc">
-        Select a portal below to evaluate symptoms through structured clinical questions with voice narration, or connect directly with verified medical professionals near your locality.
+        Select a portal below to evaluate symptoms through structured clinical questions with voice narration, or
+        connect directly with verified medical professionals near your locality.
       </p>
 
       <!-- Two Portal Hero Cards -->
       <div class="portals-grid">
-        <!-- Patient Portal Card -->
-        <div class="portal-hero-card patient" onclick="App.showView('patient')">
-          <div>
-            <div class="portal-card-icon">🏥</div>
-            <h3>Patient Portal</h3>
-            <p>
-              Interactive AI triage designed for patients. Instead of open-ended typing, answer guided multiple-choice symptom questions spoken aloud. Receive a clear diagnostic summary of your disease or fever.
-            </p>
-            <ul class="portal-card-features">
-              <li>
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                Guided multiple-choice questions (No stressful typing)
-              </li>
-              <li>
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                AI speaks every diagnostic question in soothing voice
-              </li>
-              <li>
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                Accurate disease & fever recognition with care summary
-              </li>
-              <li>
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                Medication advice withheld unless explicitly requested
-              </li>
-            </ul>
-          </div>
-          <button class="portal-enter-btn">
-            <span>Start AI Health Triage</span>
+        <!-- Patient Sign In Card -->
+        <div class="portal-hero-card patient" role="button" tabindex="0" aria-label="Patient Sign In"
+          onclick="App.showView('patient')"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.showView('patient');}">
+          <div class="portal-card-icon">🏥</div>
+          <h3 id="landing-patient-title">Patient Sign In</h3>
+          <button class="portal-enter-btn" id="landing-patient-btn" type="button">
+            <span id="landing-patient-btn-text">Start Patient Sign In</span>
             <span>&rarr;</span>
           </button>
         </div>
 
-        <!-- Doctor Portal Card -->
-        <div class="portal-hero-card doctor" onclick="App.showView('doctor')">
-          <div>
-            <div class="portal-card-icon">👨‍⚕️</div>
-            <h3>Doctor Portal</h3>
-            <p>
-              Directory of medical specialists and neighborhood clinics near your locality. Directly call or WhatsApp doctors to share your CLINIX AI diagnostic report and obtain official prescriptions.
-            </p>
-            <ul class="portal-card-features">
-              <li>
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                Locality-based doctor directory with distance & fees
-              </li>
-              <li>
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                One-tap WhatsApp & phone consultation links
-              </li>
-              <li>
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                Share symptom triage reports directly with doctors
-              </li>
-              <li>
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                Easy "+ Add Doctor" manager for your locality data
-              </li>
-            </ul>
-          </div>
-          <button class="portal-enter-btn">
-            <span>Explore Doctor Directory</span>
+        <!-- Doctor Sign In Card -->
+        <div class="portal-hero-card doctor" role="button" tabindex="0" aria-label="Doctor Sign In"
+          onclick="App.showView('doctor')"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.showView('doctor');}">
+          <div class="portal-card-icon">👨‍⚕️</div>
+          <h3 id="landing-doctor-title">Doctor Sign In</h3>
+          <button class="portal-enter-btn" id="landing-doctor-btn" type="button">
+            <span id="landing-doctor-btn-text">Open Doctor Sign In</span>
             <span>&rarr;</span>
           </button>
         </div>
@@ -141,7 +101,7 @@
     </section>
 
     <!-- ================================================================= -->
-    <!-- VIEW 2: PATIENT PORTAL (INTAKE & AI TRIAGE)                       -->
+    <!-- VIEW 2: PATIENT SIGN IN (INTAKE & AI TRIAGE)                      -->
     <!-- ================================================================= -->
     <section id="view-patient" class="patient-view">
       <!-- Triage Top Header Card with 8-Segment Progress Bar -->
@@ -152,8 +112,9 @@
             <span class="triage-pulse" title="AI Ready"></span>
           </div>
           <div>
-            <div class="triage-header-title">CLINIX AI Diagnostic Triage</div>
-            <div class="triage-header-sub">Multilingual patient intake, interactive symptom triage & voice guidance</div>
+            <div class="triage-header-title" id="triage-header-title">CLINIX AI Diagnostic Triage</div>
+            <div class="triage-header-sub" id="triage-header-sub">Multilingual patient intake, interactive symptom
+              triage & voice guidance</div>
           </div>
         </div>
 
@@ -162,7 +123,8 @@
           <div class="progress-bar-8-container">
             <div class="progress-header-row">
               <span id="triage-step-title" class="step-counter-text">Step 1 of 8: Language</span>
-              <button class="action-btn btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.76rem;" onclick="Triage.restart()">
+              <button class="action-btn btn-outline" id="triage-restart-btn"
+                style="padding: 0.25rem 0.65rem; font-size: 0.76rem;" onclick="Triage.restart()">
                 🔄 Restart
               </button>
             </div>
@@ -192,23 +154,26 @@
     </section>
 
     <!-- ================================================================= -->
-    <!-- VIEW 3: DOCTOR PORTAL (LOCAL DIRECTORY)                           -->
+    <!-- VIEW 3: DOCTOR SIGN IN (LOCAL DIRECTORY)                          -->
     <!-- ================================================================= -->
     <section id="view-doctor" class="doctor-view">
-      <!-- Doctor Portal Header -->
+      <!-- Doctor Sign In Header -->
       <div class="doctor-header-card">
         <div class="doctor-header-text">
-          <h2>Nearby Doctor & Clinic Directory</h2>
-          <p>Find trusted local physicians, specialists, and clinics in your locality.</p>
+          <h2 id="doctor-header-title">Doctor Sign In & Nearby Clinic Directory</h2>
+          <p id="doctor-header-sub">Find trusted local physicians, specialists, and clinics in your locality.</p>
         </div>
         <div class="doctor-actions-row">
-          <button class="action-btn btn-medicine" onclick="App.openModal('add-doctor-modal')">
-            ➕ Add Local Doctor
+          <button type="button" class="action-btn btn-medicine" id="doctor-add-btn"
+            onclick="App.openModal('add-doctor-modal')">
+            ➕ Add Local Doctor Now
           </button>
-          <button class="action-btn btn-outline" style="font-size: 0.82rem;" onclick="Doctors.loadSampleData()">
+          <button type="button" class="action-btn btn-outline" id="doctor-sample-btn" style="font-size: 0.82rem;"
+            onclick="Doctors.loadSampleData()">
             📥 Load Sample Doctors
           </button>
-          <button class="action-btn btn-outline" style="font-size: 0.82rem; color: #ef4444;" onclick="Doctors.clearData()">
+          <button type="button" class="action-btn btn-outline" id="doctor-clear-btn"
+            style="font-size: 0.82rem; color: #ef4444;" onclick="Doctors.clearData()">
             🗑️ Clear
           </button>
         </div>
@@ -218,15 +183,16 @@
       <div class="doctor-filters-bar">
         <div class="search-input-wrapper">
           <span class="search-icon">🔍</span>
-          <input type="text" id="doctor-search-input" placeholder="Search by doctor name, locality or clinic..." oninput="Doctors.filter()" />
+          <input type="text" id="doctor-search-input" placeholder="Search by doctor name, locality or clinic..."
+            oninput="Doctors.filter()" />
         </div>
         <select class="filter-select" id="doctor-specialty-filter" onchange="Doctors.filter()">
-          <option value="all">All Specialties</option>
-          <option value="General Physician">General Physician / Fever</option>
-          <option value="Pediatrician">Pediatrician (Child Specialist)</option>
-          <option value="Pulmonologist">Chest & Pulmonologist</option>
-          <option value="Internal Medicine">Internal Medicine</option>
-          <option value="ENT">ENT Specialist</option>
+          <option value="all" id="doc-spec-all">All Specialties</option>
+          <option value="General Physician" id="doc-spec-gp">General Physician / Fever</option>
+          <option value="Pediatrician" id="doc-spec-ped">Pediatrician (Child Specialist)</option>
+          <option value="Pulmonologist" id="doc-spec-pul">Chest & Pulmonologist</option>
+          <option value="Internal Medicine" id="doc-spec-im">Internal Medicine</option>
+          <option value="ENT" id="doc-spec-ent">ENT Specialist</option>
         </select>
       </div>
 
@@ -246,12 +212,13 @@
   <div class="modal-backdrop" id="medicine-modal">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3>💊 AI Symptomatic Medicine Advice</h3>
+        <h3 id="med-modal-title">💊 AI Symptomatic Medicine Advice</h3>
         <button class="modal-close-btn" onclick="App.closeModal('medicine-modal')">&times;</button>
       </div>
 
       <div class="med-disclaimer-box" id="med-disclaimer">
-        ⚠️ <strong>Prescription Disclaimer:</strong> Over-the-counter remedies provide symptomatic comfort only. Antibiotics, antivirals, and controlled drugs require a prescription from a licensed doctor.
+        ⚠️ <strong>Prescription Disclaimer:</strong> Over-the-counter remedies provide symptomatic comfort only.
+        Antibiotics, antivirals, and controlled drugs require a prescription from a licensed doctor.
       </div>
 
       <div id="med-contraindication-box" class="red-flags-box" style="margin-bottom: 1rem; display: none;">
@@ -263,10 +230,11 @@
       </div>
 
       <div style="margin-top: 1.5rem; display: flex; gap: 0.8rem; justify-content: flex-end;">
-        <button class="action-btn btn-doctor" onclick="App.showView('doctor'); App.closeModal('medicine-modal');">
+        <button class="action-btn btn-doctor" id="med-contact-doc-btn"
+          onclick="App.showView('doctor'); App.closeModal('medicine-modal');">
           👨‍⚕️ Contact Nearby Doctor
         </button>
-        <button class="action-btn btn-outline" onclick="App.closeModal('medicine-modal')">
+        <button class="action-btn btn-outline" id="med-close-btn" onclick="App.closeModal('medicine-modal')">
           Close
         </button>
       </div>
@@ -337,7 +305,8 @@
         </div>
 
         <div style="display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 1.2rem;">
-          <button type="button" class="action-btn btn-outline" onclick="App.closeModal('add-doctor-modal')">Cancel</button>
+          <button type="button" class="action-btn btn-outline"
+            onclick="App.closeModal('add-doctor-modal')">Cancel</button>
           <button type="submit" class="action-btn btn-medicine">Save Doctor</button>
         </div>
       </form>
@@ -353,14 +322,16 @@
       </div>
 
       <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
-        CLINIX AI utilizes a calibrated clinical medical engine by default, and can connect directly with Google Gemini for enhanced generative reasoning.
+        CLINIX AI utilizes a calibrated clinical medical engine by default, and can connect directly with Google Gemini
+        for enhanced generative reasoning.
       </p>
 
       <div class="form-group">
         <label for="gemini-key-input">Google Gemini API Key</label>
         <input type="password" id="gemini-key-input" placeholder="AIzaSy..." />
         <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">
-          Get your free API key from <a href="https://aistudio.google.com/" target="_blank" style="color: var(--primary);">Google AI Studio</a>.
+          Get your free API key from <a href="https://aistudio.google.com/" target="_blank"
+            style="color: var(--primary);">Google AI Studio</a>.
         </span>
       </div>
 
@@ -373,7 +344,8 @@
         </select>
       </div>
 
-      <div id="ai-status-indicator" style="margin-bottom: 1.2rem; font-size: 0.84rem; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); background: var(--bg-card-subtle);">
+      <div id="ai-status-indicator"
+        style="margin-bottom: 1.2rem; font-size: 0.84rem; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); background: var(--bg-card-subtle);">
         Status: Checking...
       </div>
 
@@ -386,9 +358,11 @@
 
   <!-- Scripts -->
   <script src="/static/js/translations.js"></script>
+  <script src="/static/js/triage_translations.js"></script>
   <script src="/static/js/app.js"></script>
   <script src="/static/js/intake.js"></script>
   <script src="/static/js/triage.js"></script>
   <script src="/static/js/doctors.js"></script>
 </body>
+
 </html>

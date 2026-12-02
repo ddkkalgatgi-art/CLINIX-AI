@@ -1,8 +1,44 @@
 /**
- * CLINIX AI - Multi-Language Translation System
- * Supports 7 Indian Languages: English, Hindi, Tamil, Telugu, Bengali, Marathi, Kannada.
- * Uses simple, everyday village-accessible vocabulary.
+ * CLINIX AI - Multi-Language Translation System & Global Language State
+ * Single Source of Truth: appState.lang (persisted in sessionStorage)
+ * Supports 7 Indian Languages: en, hi, ta, te, bn, mr, kn.
  */
+
+const SUPPORTED_LANGS = ['en', 'hi', 'ta', 'te', 'bn', 'mr', 'kn'];
+const VOICE_LANG_MAP = {
+  en: 'en-IN',
+  hi: 'hi-IN',
+  ta: 'ta-IN',
+  te: 'te-IN',
+  bn: 'bn-IN',
+  mr: 'mr-IN',
+  kn: 'kn-IN'
+};
+
+const appState = {
+  _lang: (function () {
+    try {
+      const saved = sessionStorage.getItem('clinix_lang');
+      return (saved && SUPPORTED_LANGS.includes(saved)) ? saved : 'en';
+    } catch (e) {
+      return 'en';
+    }
+  })(),
+  get lang() {
+    return this._lang;
+  },
+  set lang(code) {
+    const next = (code && SUPPORTED_LANGS.includes(code)) ? code : 'en';
+    this._lang = next;
+    try {
+      sessionStorage.setItem('clinix_lang', next);
+    } catch (e) { /* ignore storage restrictions */ }
+  },
+  getVoiceLang() {
+    return VOICE_LANG_MAP[this._lang] || 'en-IN';
+  }
+};
+window.appState = appState;
 
 const TRANSLATIONS = {
   // =========================================================================
@@ -92,14 +128,58 @@ const TRANSLATIONS = {
     // Buttons & UI Controls
     btn_back: "← Back",
     btn_continue: "Continue →",
+    backBtn: "← Back",
+    continueBtn: "Continue →",
     btn_speak: "Speak",
+    speakBtn: "Speak",
+    btn_restart: "🔄 Restart",
+    restartBtn: "🔄 Restart",
+    nav_home: "🏠 Home",
+    portal_patient: "Patient Sign In",
+    portal_doctor: "Doctor Sign In",
+    portal_patient_btn: "Start Patient Sign In",
+    portal_doctor_btn: "Open Doctor Sign In",
+    brand_badge: "Medical Triage",
+    brand_subtitle: "AI-Powered Symptom Recognition & Local Health Directory",
+    triage_header_title: "CLINIX AI Diagnostic Triage",
+    triage_header_sub: "Multilingual patient sign in, symptom check & voice guidance",
+    doctor_header_title: "Doctor Sign In & Nearby Clinic Directory",
+    doctor_header_sub: "Find trusted local doctors and clinics near you.",
+    hint_multi_select: "You can select more than one",
+    selectAllSymptomsHint: "Select all symptoms that apply to you",
+    hint_single_select: "Choose one option",
+    opt_none: "None of these",
+    noneOption: "None of these",
+    step_word: "Step",
+    of_word: "of",
+    prog_1: "Language",
+    prog_2: "Details",
+    prog_3: "Dept",
+    prog_4: "Complaint",
+    prog_5: "Character",
+    prog_6: "Symptoms",
+    prog_7: "History",
+    prog_8: "Summary",
+    conf_urgent: "Urgent",
+    conf_high_priority: "High Priority",
+    reported_symptoms_evaluated: "Reported symptoms checked",
+    voice_on_title: "Voice Narration is ON. Click to mute.",
+    voice_off_title: "Voice Narration is MUTED. Click to enable.",
+    theme_dark_title: "Switch to Soothing Light Mode",
+    theme_light_title: "Switch to Eye-Comfort Night Mode",
+    doc_spec_all: "All Specialties",
+    doc_spec_gp: "General Physician / Fever",
+    doc_spec_ped: "Pediatrician (Child Specialist)",
+    doc_spec_pul: "Chest & Pulmonologist",
+    doc_spec_im: "Internal Medicine",
+    doc_spec_ent: "ENT Specialist",
     voiceListening: "Listening... speak now",
     voiceUnavailable: "Voice typing is not supported in this browser. You can type above.",
     voiceNotInstalled: "Voice for this language is not available on this device",
-    redFlagTitle: "🚨 Urgent Clinical Warning",
-    redFlagText: "Your reported symptoms indicate potential emergency cardiac or respiratory distress. Please seek emergency medical care (Call 108 / 112) or visit the nearest hospital immediately.",
+    redFlagTitle: "🚨 Urgent Medical Warning",
+    redFlagText: "Your symptoms need urgent medical help. Please call 108 / 112 or go to the nearest hospital right away.",
     redFlagCall: "📞 Call Emergency (108)",
-    redFlagProceed: "Proceed with Triage Assessment"
+    redFlagProceed: "Proceed with Checkup"
   },
 
   // =========================================================================
@@ -180,7 +260,51 @@ const TRANSLATIONS = {
 
     btn_back: "← वापस",
     btn_continue: "आगे बढ़ें →",
+    backBtn: "← वापस",
+    continueBtn: "आगे बढ़ें →",
     btn_speak: "बोलें",
+    speakBtn: "बोलें",
+    btn_restart: "🔄 फिर से शुरू",
+    restartBtn: "🔄 फिर से शुरू",
+    nav_home: "🏠 मुख्य पेज",
+    portal_patient: "मरीज साइन इन",
+    portal_doctor: "डॉक्टर साइन इन",
+    portal_patient_btn: "मरीज साइन इन शुरू करें",
+    portal_doctor_btn: "डॉक्टर साइन इन खोलें",
+    brand_badge: "स्वास्थ्य जांच",
+    brand_subtitle: "आसान लक्षण पहचान व नजदीकी डॉक्टर जानकारी",
+    triage_header_title: "क्लिनिक्स एआई स्वास्थ्य जांच",
+    triage_header_sub: "आसान सवाल, आपकी भाषा और आवाज के साथ",
+    doctor_header_title: "डॉक्टर साइन इन और नजदीकी क्लिनिक",
+    doctor_header_sub: "अपने इलाके के भरोसेमंद डॉक्टर और क्लिनिक खोजें।",
+    hint_multi_select: "आप एक से ज्यादा चुन सकते हैं",
+    selectAllSymptomsHint: "आपको जो भी लक्षण हैं वे सभी चुनें",
+    hint_single_select: "कोई एक विकल्प चुनें",
+    opt_none: "इनमें से कोई नहीं",
+    noneOption: "इनमें से कोई नहीं",
+    step_word: "चरण",
+    of_word: "/",
+    prog_1: "भाषा",
+    prog_2: "जानकारी",
+    prog_3: "विभाग",
+    prog_4: "तकलीफ",
+    prog_5: "लक्षण का प्रकार",
+    prog_6: "अन्य लक्षण",
+    prog_7: "पिछला इतिहास",
+    prog_8: "रिपोर्ट",
+    conf_urgent: "अत्यंत गंभीर",
+    conf_high_priority: "उच्च प्राथमिकता",
+    reported_symptoms_evaluated: "बताए गए लक्षण जांचे गए",
+    voice_on_title: "आवाज चालू है। बंद करने के लिए दबाएं।",
+    voice_off_title: "आवाज बंद है। चालू करने के लिए दबाएं।",
+    theme_dark_title: "हल्के दिन वाले रंग पर जाएं",
+    theme_light_title: "आंखों के आराम वाले नाइट मोड पर जाएं",
+    doc_spec_all: "सभी डॉक्टर",
+    doc_spec_gp: "सामान्य डॉक्टर / बुखार",
+    doc_spec_ped: "बच्चों के डॉक्टर",
+    doc_spec_pul: "छाती व सांस रोग विशेषज्ञ",
+    doc_spec_im: "जनरल मेडिसिन",
+    doc_spec_ent: "कान, नाक, गला विशेषज्ञ",
     voiceListening: "सुन रहे हैं... कृपया बोलिए",
     voiceUnavailable: "इस ब्राउज़र में बोलकर लिखना उपलब्ध नहीं है। आप ऊपर टाइप कर सकते हैं।",
     voiceNotInstalled: "इस डिवाइस पर इस भाषा की आवाज उपलब्ध नहीं है",
@@ -268,7 +392,51 @@ const TRANSLATIONS = {
 
     btn_back: "← பின்செல்",
     btn_continue: "தொடரவும் →",
+    backBtn: "← பின்செல்",
+    continueBtn: "தொடரவும் →",
     btn_speak: "பேசவும்",
+    speakBtn: "பேசவும்",
+    btn_restart: "🔄 மீண்டும் தொடங்கு",
+    restartBtn: "🔄 மீண்டும் தொடங்கு",
+    nav_home: "🏠 முகப்பு",
+    portal_patient: "நோயாளி உள்நுழைவு",
+    portal_doctor: "மருத்துவர் உள்நுழைவு",
+    portal_patient_btn: "நோயாளி உள்நுழைவு தொடங்கு",
+    portal_doctor_btn: "மருத்துவர் உள்நுழைவு திற",
+    brand_badge: "உடல்நல பரிசோதனை",
+    brand_subtitle: "AI அறிகுறி அடையாளம் & உள்ளூர் மருத்துவர் விவரம்",
+    triage_header_title: "CLINIX AI உடல்நல பரிசோதனை",
+    triage_header_sub: "உங்கள் மொழி மற்றும் குரல் வழிகாட்டியுடன் எளிய பரிசோதனை",
+    doctor_header_title: "மருத்துவர் உள்நுழைவு & அருகிலுள்ள கிளினிக்",
+    doctor_header_sub: "உங்கள் பகுதியிலுள்ள நம்பகமான மருத்துவர்களைக் கண்டறியவும்.",
+    hint_multi_select: "நீங்கள் ஒன்றுக்கு மேற்பட்டவற்றைத் தேர்ந்தெடுக்கலாம்",
+    selectAllSymptomsHint: "உங்களுக்குப் பொருந்தும் அனைத்து அறிகுறிகளையும் தேர்ந்தெடுக்கவும்",
+    hint_single_select: "ஏதேனும் ஒன்றைத் தேர்ந்தெடுக்கவும்",
+    opt_none: "இவற்றில் எதுவுமில்லை",
+    noneOption: "இவற்றில் எதுவுமில்லை",
+    step_word: "படி",
+    of_word: "/",
+    prog_1: "மொழி",
+    prog_2: "விவரங்கள்",
+    prog_3: "பிரிவு",
+    prog_4: "பிரச்சனை",
+    prog_5: "தன்மை",
+    prog_6: "அறிகுறிகள்",
+    prog_7: "வரலாறு",
+    prog_8: "சுருக்கம்",
+    conf_urgent: "மிக அவசரம்",
+    conf_high_priority: "உயர் முன்னுரிமை",
+    reported_symptoms_evaluated: "அறிகுறிகள் சரிபார்க்கப்பட்டன",
+    voice_on_title: "குரல் வழிகாட்டி இயக்கத்தில் உள்ளது. நிறுத்த கிளிக் செய்க.",
+    voice_off_title: "குரல் நிறுத்தப்பட்டுள்ளது. இயக்க கிளிக் செய்க.",
+    theme_dark_title: "பகல் ஒளி பயன்முறைக்கு மாறவும்",
+    theme_light_title: "கண் பாதுகாப்பு இரவு பயன்முறைக்கு மாறவும்",
+    doc_spec_all: "அனைத்து பிரிவுகளும்",
+    doc_spec_gp: "பொது மருத்துவர் / காய்ச்சல்",
+    doc_spec_ped: "குழந்தைகள் நல மருத்துவர்",
+    doc_spec_pul: "நெஞ்சு & நுரையீரல் நிபுணர்",
+    doc_spec_im: "பொது மருத்துவம்",
+    doc_spec_ent: "காது, மூக்கு, தொண்டை நிபுணர்",
     voiceListening: "கேட்கிறது... பேசுங்கள்",
     voiceUnavailable: "குரல் வழி தட்டச்சு இந்த உலாவியில் ஆதரிக்கப்படவில்லை.",
     voiceNotInstalled: "இந்த மொழிக்கான குரல் இந்த சாதனத்தில் கிடைக்கவில்லை",
@@ -356,7 +524,51 @@ const TRANSLATIONS = {
 
     btn_back: "← వెనుకకు",
     btn_continue: "కొనసాగించండి →",
+    backBtn: "← వెనుకకు",
+    continueBtn: "కొనసాగించండి →",
     btn_speak: "మాట్లాడండి",
+    speakBtn: "మాట్లాడండి",
+    btn_restart: "🔄 మళ్ళీ ప్రారంభించు",
+    restartBtn: "🔄 మళ్ళీ ప్రారంభించు",
+    nav_home: "🏠 హోమ్",
+    portal_patient: "రోగి సైన్ ఇన్",
+    portal_doctor: "డాక్టర్ సైన్ ఇన్",
+    portal_patient_btn: "రోగి సైన్ ఇన్ ప్రారంభించండి",
+    portal_doctor_btn: "డాక్టర్ సైన్ ఇన్ తెరవండి",
+    brand_badge: "ఆరోగ్య పరీక్ష",
+    brand_subtitle: "AI లక్షణాల గుర్తింపు & స్థానిక డాక్టర్ల వివరాలు",
+    triage_header_title: "CLINIX AI ఆరోగ్య పరీక్ష",
+    triage_header_sub: "మీ భాష మరియు స్వర మార్గదర్శకంతో సులభమైన ఆరోగ్య పరీక్ష",
+    doctor_header_title: "డాక్టర్ సైన్ ఇన్ & సమీప క్లినిక్ వివరాలు",
+    doctor_header_sub: "మీ ప్రాంతంలోని నమ్మకమైన డాక్టర్లను కనుగొనండి.",
+    hint_multi_select: "మీరు ఒకటి కంటే ఎక్కువ ఎంచుకోవచ్చు",
+    selectAllSymptomsHint: "మీకు ఉన్న లక్షణాలన్నింటినీ ఎంచుకోండి",
+    hint_single_select: "ఏదైనా ఒకటి ఎంచుకోండి",
+    opt_none: "వీటిలో ఏదీ లేదు",
+    noneOption: "వీటిలో ఏదీ లేదు",
+    step_word: "దశ",
+    of_word: "/",
+    prog_1: "భాష",
+    prog_2: "వివరాలు",
+    prog_3: "విభాగం",
+    prog_4: "సమస్య",
+    prog_5: "లక్షణం",
+    prog_6: "ఇతర లక్షణాలు",
+    prog_7: "చరిత్ర",
+    prog_8: "నివేదిక",
+    conf_urgent: "అత్యవసరం",
+    conf_high_priority: "అధిక ప్రాధాన్యత",
+    reported_symptoms_evaluated: "చెప్పిన లక్షణాలు పరిశీలించబడ్డాయి",
+    voice_on_title: "వాయిస్ ఆన్ లో ఉంది. మ్యూట్ చేయడానికి నొక్కండి.",
+    voice_off_title: "వాయిస్ మ్యూట్ లో ఉంది. ఆన్ చేయడానికి నొక్కండి.",
+    theme_dark_title: "లైట్ మోడ్ కు మారండి",
+    theme_light_title: "కంటికి ఆరామమైన నైట్ మోడ్ కు మారండి",
+    doc_spec_all: "అన్ని విభాగాలు",
+    doc_spec_gp: "సాధారణ డాక్టర్ / జ్వరం",
+    doc_spec_ped: "చిన్నపిల్లల డాక్టర్",
+    doc_spec_pul: "ఛాతీ & ఊపిరితిత్తుల నిపుణుడు",
+    doc_spec_im: "జనరల్ మెడిసిన్",
+    doc_spec_ent: "చెవి, ముక్కు, గొంతు నిపుణుడు",
     voiceListening: "వింటోంది... మాట్లాడండి",
     voiceUnavailable: "ఈ బ్రౌజర్‌లో వాయిస్ టైపింగ్ సపోర్ట్ చేయదు.",
     voiceNotInstalled: "ఈ పరికరంలో ఈ భాష వాయిస్ అందుబాటులో లేదు",
@@ -444,7 +656,51 @@ const TRANSLATIONS = {
 
     btn_back: "← পেছনে",
     btn_continue: "এগিয়ে যান →",
+    backBtn: "← পেছনে",
+    continueBtn: "এগিয়ে যান →",
     btn_speak: "বলুন",
+    speakBtn: "বলুন",
+    btn_restart: "🔄 আবার শুরু করুন",
+    restartBtn: "🔄 আবার শুরু করুন",
+    nav_home: "🏠 হোম",
+    portal_patient: "রোগী সাইন ইন",
+    portal_doctor: "ডাক্তার সাইন ইন",
+    portal_patient_btn: "রোগী সাইন ইন শুরু করুন",
+    portal_doctor_btn: "ডাক্তার সাইন ইন খুলুন",
+    brand_badge: "স্বাস্থ্য পরীক্ষা",
+    brand_subtitle: "লক্ষণ নির্ণয় ও কাছের ডাক্তারদের তালিকা",
+    triage_header_title: "CLINIX AI স্বাস্থ্য পরীক্ষা",
+    triage_header_sub: "আপনার ভাষা ও কণ্ঠস্বরের সাথে সহজ স্বাস্থ্য পরীক্ষা",
+    doctor_header_title: "ডাক্তার সাইন ইন ও কাছাকাছি ক্লিনিক",
+    doctor_header_sub: "আপনার এলাকার বিশ্বস্ত ডাক্তার ও ক্লিনিক খুঁজুন।",
+    hint_multi_select: "আপনি একের বেশি বেছে নিতে পারেন",
+    selectAllSymptomsHint: "আপনার যেসব লক্ষণ আছে সবগুলো বেছে নিন",
+    hint_single_select: "যেকোনো একটি বেছে নিন",
+    opt_none: "এগুলোর কোনোটিই নয়",
+    noneOption: "এগুলোর কোনোটিই নয়",
+    step_word: "ধাপ",
+    of_word: "/",
+    prog_1: "ভাষা",
+    prog_2: "তথ্য",
+    prog_3: "বিভাগ",
+    prog_4: "সমস্যা",
+    prog_5: "ধরন",
+    prog_6: "অন্যান্য লক্ষণ",
+    prog_7: "ইতিহাস",
+    prog_8: "রিপোর্ট",
+    conf_urgent: "জরুরি",
+    conf_high_priority: "উচ্চ অগ্রাধিকার",
+    reported_symptoms_evaluated: "লক্ষণগুলো পরীক্ষা করা হয়েছে",
+    voice_on_title: "কণ্ঠস্বর চালু আছে। বন্ধ করতে ক্লিক করুন।",
+    voice_off_title: "কণ্ঠস্বর বন্ধ আছে। চালু করতে ক্লিক করুন।",
+    theme_dark_title: "হালকা দিনের রঙে যান",
+    theme_light_title: "চোখের আরামের নাইট মোডে যান",
+    doc_spec_all: "সব বিভাগ",
+    doc_spec_gp: "সাধারণ ডাক্তার / জ্বর",
+    doc_spec_ped: "শিশু বিশেষজ্ঞ",
+    doc_spec_pul: "বুক ও ফুসফুস বিশেষজ্ঞ",
+    doc_spec_im: "জেনারেল মেডিসিন",
+    doc_spec_ent: "কান, নাক, গলা বিশেষজ্ঞ",
     voiceListening: "শুনছি... বলুন",
     voiceUnavailable: "এই ব্রাউজারে ভয়েস টাইপিং সমর্থিত নয়।",
     voiceNotInstalled: "এই ডিভাইসে এই ভাষার কণ্ঠস্বর উপলব্ধ নেই",
@@ -532,7 +788,51 @@ const TRANSLATIONS = {
 
     btn_back: "← मागे",
     btn_continue: "पुढे जा →",
+    backBtn: "← मागे",
+    continueBtn: "पुढे जा →",
     btn_speak: "बोला",
+    speakBtn: "बोला",
+    btn_restart: "🔄 पुन्हा सुरू करा",
+    restartBtn: "🔄 पुन्हा सुरू करा",
+    nav_home: "🏠 मुख्यपृष्ठ",
+    portal_patient: "रुग्ण साइन इन",
+    portal_doctor: "डॉक्टर साइन इन",
+    portal_patient_btn: "रुग्ण साइन इन सुरू करा",
+    portal_doctor_btn: "डॉक्टर साइन इन उघडा",
+    brand_badge: "आरोग्य तपासणी",
+    brand_subtitle: "लक्षणे ओळख आणि जवळच्या डॉक्टरांची माहिती",
+    triage_header_title: "CLINIX AI आरोग्य तपासणी",
+    triage_header_sub: "तुमच्या भाषेत आणि आवाजात सोपी आरोग्य तपासणी",
+    doctor_header_title: "डॉक्टर साइन इन आणि जवळचे दवाखाने",
+    doctor_header_sub: "तुमच्या परिसरातील विश्वासार्ह डॉक्टर व दवाखाने शोधा.",
+    hint_multi_select: "तुम्ही एकापेक्षा जास्त निवडू शकता",
+    selectAllSymptomsHint: "तुम्हाला जाणवणारी सर्व लक्षणे निवडा",
+    hint_single_select: "कोणताही एक पर्याय निवडा",
+    opt_none: "यापैकी काहीही नाही",
+    noneOption: "यापैकी काहीही नाही",
+    step_word: "टप्पा",
+    of_word: "/",
+    prog_1: "भाषा",
+    prog_2: "माहिती",
+    prog_3: "विभाग",
+    prog_4: "त्रास",
+    prog_5: "लक्षणे",
+    prog_6: "इतर लक्षणे",
+    prog_7: "इतिहास",
+    prog_8: "अहवाल",
+    conf_urgent: "अत्यंत तातडीचे",
+    conf_high_priority: "उच्च प्राधान्य",
+    reported_symptoms_evaluated: "सांगितलेली लक्षणे तपासली",
+    voice_on_title: "आवाज चालू आहे. बंद करण्यासाठी क्लिक करा.",
+    voice_off_title: "आवाज बंद आहे. चालू करण्यासाठी क्लिक करा.",
+    theme_dark_title: "सौम्य दिवसाच्या रंगावर जा",
+    theme_light_title: "डोळ्यांना आरामदायक नाइट मोडवर जा",
+    doc_spec_all: "सर्व विभाग",
+    doc_spec_gp: "सामान्य डॉक्टर / ताप",
+    doc_spec_ped: "लहान मुलांचे डॉक्टर",
+    doc_spec_pul: "छाती व फुफ्फुस तज्ज्ञ",
+    doc_spec_im: "जनरल मेडिसिन",
+    doc_spec_ent: "कान, नाक, घसा तज्ज्ञ",
     voiceListening: "ऐकत आहे... बोला",
     voiceUnavailable: "या ब्राउझरमध्ये व्हॉइस टायपिंग उपलब्ध नाही.",
     voiceNotInstalled: "या डिव्हाइसवर या भाषेचा आवाज उपलब्ध नाही",
@@ -620,7 +920,51 @@ const TRANSLATIONS = {
 
     btn_back: "← ಹಿಂದೆ",
     btn_continue: "ಮುಂದುವರಿಯಿರಿ →",
+    backBtn: "← ಹಿಂದೆ",
+    continueBtn: "ಮುಂದುವರಿಯಿರಿ →",
     btn_speak: "ಮಾತನಾಡಿ",
+    speakBtn: "ಮಾತನಾಡಿ",
+    btn_restart: "🔄 ಮತ್ತೆ ಆರಂಭಿಸಿ",
+    restartBtn: "🔄 ಮತ್ತೆ ಆರಂಭಿಸಿ",
+    nav_home: "🏠 ಮುಖಪುಟ",
+    portal_patient: "ರೋಗಿ ಸೈನ್ ಇನ್",
+    portal_doctor: "ವೈದ್ಯರ ಸೈನ್ ಇನ್",
+    portal_patient_btn: "ರೋಗಿ ಸೈನ್ ಇನ್ ಆರಂಭಿಸಿ",
+    portal_doctor_btn: "ವೈದ್ಯರ ಸೈನ್ ಇನ್ ತೆರೆಯಿರಿ",
+    brand_badge: "ಆರೋಗ್ಯ ತಪಾಸಣೆ",
+    brand_subtitle: "AI ಲಕ್ಷಣಗಳ ಗುರುತು ಮತ್ತು ಹತ್ತಿರದ ವೈದ್ಯರ ಮಾಹಿತಿ",
+    triage_header_title: "CLINIX AI ಆರೋಗ್ಯ ತಪಾಸಣೆ",
+    triage_header_sub: "ನಿಮ್ಮ ಭಾಷೆ ಮತ್ತು ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನದೊಂದಿಗೆ ಸುಲಭ ತಪಾಸಣೆ",
+    doctor_header_title: "ವೈದ್ಯರ ಸೈನ್ ಇನ್ ಮತ್ತು ಹತ್ತಿರದ ಕ್ಲಿನಿಕ್",
+    doctor_header_sub: "ನಿಮ್ಮ ಪ್ರದೇಶದ ನಂಬಿಕಸ್ತ ವೈದ್ಯರು ಮತ್ತು ಕ್ಲಿನಿಕ್‌ಗಳನ್ನು ಹುಡುಕಿ.",
+    hint_multi_select: "ನೀವು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಆಯ್ಕೆ ಮಾಡಬಹುದು",
+    selectAllSymptomsHint: "ನಿಮಗೆ ಇರುವ ಎಲ್ಲಾ ಲಕ್ಷಣಗಳನ್ನು ಆರಿಸಿ",
+    hint_single_select: "ಯಾವುದಾದರೂ ಒಂದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ",
+    opt_none: "ಇವುಗಳಲ್ಲಿ ಯಾವುದೂ ಇಲ್ಲ",
+    noneOption: "ಇವುಗಳಲ್ಲಿ ಯಾವುದೂ ಇಲ್ಲ",
+    step_word: "ಹಂತ",
+    of_word: "/",
+    prog_1: "ಭಾಷೆ",
+    prog_2: "ವಿವರಗಳು",
+    prog_3: "ವಿಭಾಗ",
+    prog_4: "ಸಮಸ್ಯೆ",
+    prog_5: "ಲಕ್ಷಣ",
+    prog_6: "ಇತರೆ ಲಕ್ಷಣಗಳು",
+    prog_7: "ಇತಿಹಾಸ",
+    prog_8: "ವರದಿ",
+    conf_urgent: "ಅತ್ಯಂತ ತುರ್ತು",
+    conf_high_priority: "ಹೆಚ್ಚಿನ ಆದ್ಯತೆ",
+    reported_symptoms_evaluated: "ತಿಳಿಸಿದ ಲಕ್ಷಣಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    voice_on_title: "ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ ಆನ್ ಆಗಿದೆ. ಮ್ಯೂಟ್ ಮಾಡಲು ಒತ್ತಿರಿ.",
+    voice_off_title: "ಧ್ವನಿ ಮ್ಯೂಟ್ ಆಗಿದೆ. ಆನ್ ಮಾಡಲು ಒತ್ತಿರಿ.",
+    theme_dark_title: "ಹಗಲು ಬೆಳಕಿನ ಮೋಡ್‌ಗೆ ಬದಲಾಯಿಸಿ",
+    theme_light_title: "ಕಣ್ಣಿಗೆ ಹಿತವಾದ ರಾತ್ರಿ ಮೋಡ್‌ಗೆ ಬದಲಾಯಿಸಿ",
+    doc_spec_all: "ಎಲ್ಲಾ ವಿಭಾಗಗಳು",
+    doc_spec_gp: "ಸಾಮಾನ್ಯ ವೈದ್ಯರು / ಜ್ವರ",
+    doc_spec_ped: "ಮಕ್ಕಳ ತಜ್ಞರು",
+    doc_spec_pul: "ಎದೆ ಮತ್ತು ಶ್ವಾಸಕೋಶ ತಜ್ಞರು",
+    doc_spec_im: "ಜನರಲ್ ಮೆಡಿಸಿನ್",
+    doc_spec_ent: "ಕಿವಿ, ಮೂಗು, ಗಂಟಲು ತಜ್ಞರು",
     voiceListening: "ಆಲಿಸುತ್ತಿದೆ... ಮಾತನಾಡಿ",
     voiceUnavailable: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಟೈಪಿಂಗ್ ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.",
     voiceNotInstalled: "ಈ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಯ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ",
@@ -632,16 +976,67 @@ const TRANSLATIONS = {
 };
 
 /**
- * Global translation helper function.
- * @param {string} key - The dictionary key to look up.
- * @param {string} [lang] - Optional language code override (falls back to IntakeState.language, then 'en').
- * @returns {string} - Translated text or fallback to English.
+ * Checks if a translation key explicitly exists for a language without logging a warning.
  */
-function t(key, lang = null) {
-  const currentLang = lang || (typeof IntakeState !== 'undefined' ? IntakeState.language : 'en') || 'en';
-  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS['en'];
-  if (dict && dict[key] !== undefined) {
-    return dict[key];
+function hasTranslation(key, lang = null) {
+  const currentLang = lang || appState.lang || 'en';
+  if (typeof TRIAGE_TRANSLATIONS !== 'undefined' && TRIAGE_TRANSLATIONS[currentLang] && TRIAGE_TRANSLATIONS[currentLang][key] !== undefined) {
+    return true;
   }
-  return TRANSLATIONS['en'][key] !== undefined ? TRANSLATIONS['en'][key] : key;
+  return Boolean(TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key] !== undefined);
 }
+
+/**
+ * Global translation helper function.
+ * Reads appState.lang as the single source of truth.
+ * Never shows a raw key when English exists; logs console warning on missing non-English key.
+ */
+function t(key, lang = null, fallbackText = null) {
+  const currentLang = lang || appState.lang || 'en';
+  if (typeof TRIAGE_TRANSLATIONS !== 'undefined' && TRIAGE_TRANSLATIONS[currentLang] && TRIAGE_TRANSLATIONS[currentLang][key] !== undefined) {
+    return TRIAGE_TRANSLATIONS[currentLang][key];
+  }
+  if (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key] !== undefined) {
+    return TRANSLATIONS[currentLang][key];
+  }
+  if (currentLang !== 'en') {
+    console.warn(`[CLINIX i18n] Missing translation key "${key}" for language "${currentLang}". Falling back to English.`);
+  }
+  if (typeof TRIAGE_TRANSLATIONS !== 'undefined' && TRIAGE_TRANSLATIONS['en'] && TRIAGE_TRANSLATIONS['en'][key] !== undefined) {
+    return TRIAGE_TRANSLATIONS['en'][key];
+  }
+  if (TRANSLATIONS['en'] && TRANSLATIONS['en'][key] !== undefined) {
+    return TRANSLATIONS['en'][key];
+  }
+  return fallbackText !== null ? fallbackText : key;
+}
+
+/**
+ * Debug helper: loops over every English key and logs any keys missing in hi, ta, te, bn, mr, kn.
+ */
+function checkTranslations() {
+  const enKeys = new Set([
+    ...Object.keys(TRANSLATIONS.en || {}),
+    ...(typeof TRIAGE_TRANSLATIONS !== 'undefined' ? Object.keys(TRIAGE_TRANSLATIONS.en || {}) : [])
+  ]);
+  const missingByLang = {};
+  SUPPORTED_LANGS.filter(l => l !== 'en').forEach(lang => {
+    const missing = [];
+    enKeys.forEach(k => {
+      if (!hasTranslation(k, lang)) {
+        missing.push(k);
+      }
+    });
+    if (missing.length > 0) {
+      missingByLang[lang] = missing;
+      console.warn(`[checkTranslations] Language "${lang}" missing ${missing.length} keys:`, missing);
+    }
+  });
+  const isComplete = Object.keys(missingByLang).length === 0;
+  if (isComplete) {
+    console.info(`[checkTranslations] All ${enKeys.size} keys verified complete across all 7 languages!`);
+  }
+  return { totalEnKeys: enKeys.size, missingByLang, isComplete };
+}
+window.checkTranslations = checkTranslations;
+window.hasTranslation = hasTranslation;

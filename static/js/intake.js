@@ -1,12 +1,12 @@
 /**
  * CLINIX AI - Patient Intake Configuration & State
- * Defines Language, Department, and Chief Complaint datasets,
- * translations for core UI prompts, voice narration on touch/focus,
- * and intake step controllers.
+ * Defines Language, Department, Chief Complaint, Condition, Allergy,
+ * and Current Medicine datasets, multi-select Step 4, voice narration
+ * on touch/focus, and intake step controllers.
  */
 
 const IntakeConfig = {
-  // ----------------- Step 1: Languages -----------------
+  // ----------------- Step 1: Languages (Single-Select) -----------------
   languages: [
     { code: 'en', voiceCode: 'en-IN', name: 'English', native: 'English', sub: 'Standard' },
     { code: 'hi', voiceCode: 'hi-IN', name: 'Hindi', native: 'हिन्दी', sub: 'Hindi' },
@@ -17,8 +17,7 @@ const IntakeConfig = {
     { code: 'kn', voiceCode: 'kn-IN', name: 'Kannada', native: 'ಕನ್ನಡ', sub: 'Kannada' }
   ],
 
-  // ----------------- Step 3: Departments -----------------
-  // Internal department codes (MED, CAR, PUL...) are preserved for triage and backend routing
+  // ----------------- Step 3: Departments (Single-Select) -----------------
   departments: [
     { code: 'MED', icon: '🩺', get name() { return t('dept_MED_name'); }, get desc() { return t('dept_MED_desc'); } },
     { code: 'CAR', icon: '❤️', get name() { return t('dept_CAR_name'); }, get desc() { return t('dept_CAR_desc'); } },
@@ -32,8 +31,7 @@ const IntakeConfig = {
     { code: 'ENT', icon: '👂', get name() { return t('dept_ENT_name'); }, get desc() { return t('dept_ENT_desc'); } }
   ],
 
-  // ----------------- Step 4: 16 Chief Complaints -----------------
-  // Internal complaint IDs (fever, chest_pain...) are preserved for triage and backend routing
+  // ----------------- Step 4: 16 Chief Complaints (Multi-Select) -----------------
   complaints: [
     { id: 'fever', icon: '🌡️', cat: 'cat_fever', get label() { return t('complaint_fever'); } },
     { id: 'cough_cold', icon: '🤧', cat: 'cat_respiratory', get label() { return t('complaint_cough_cold'); } },
@@ -50,19 +48,37 @@ const IntakeConfig = {
     { id: 'bp_check', icon: '🩺', cat: 'cat_headache_body', get label() { return t('complaint_bp_check'); } },
     { id: 'injury_fall', icon: '🩹', cat: 'cat_headache_body', get label() { return t('complaint_injury_fall'); } },
     { id: 'womens_health', icon: '🌸', cat: 'cat_gastric', get label() { return t('complaint_womens_health'); } },
-    { id: 'something_else', icon: '❓', cat: null, get label() { return t('complaint_something_else'); } }
+    { id: 'something_else', icon: '❓', cat: null, isNoneOrOther: true, get label() { return t('complaint_something_else'); } }
   ],
 
-  // ----------------- Step 7: Medical History & Allergies Options -----------------
-  medicalHistoryOptions: [
-    { id: 'cond_none', label: 'No known chronic conditions or allergies', icon: '✅' },
-    { id: 'cond_diabetes', label: 'Diabetes Mellitus (High Blood Sugar)', icon: '🩸' },
-    { id: 'cond_htn', label: 'Hypertension (High Blood Pressure)', icon: '🩺' },
-    { id: 'cond_asthma', label: 'Asthma / Chronic Breathing Issue', icon: '🫁' },
-    { id: 'cond_heart', label: 'Heart Disease / Previous Stent / Bypass', icon: '❤️' },
-    { id: 'cond_allergy', label: 'Known Drug Allergy (Penicillin, Sulfa, NSAIDs)', icon: '⚠️' },
-    { id: 'cond_meds', label: 'Currently taking daily prescription medications', icon: '💊' },
-    { id: 'cond_pregnancy', label: 'Currently pregnant or breastfeeding', icon: '🌸' }
+  // ----------------- Step 7a: Existing Conditions (Multi-Select) -----------------
+  conditionOptions: [
+    { id: 'cond_diabetes', icon: '🩸', get label() { return t('cond_diabetes'); } },
+    { id: 'cond_htn', icon: '🩺', get label() { return t('cond_htn'); } },
+    { id: 'cond_asthma', icon: '🫁', get label() { return t('cond_asthma'); } },
+    { id: 'cond_heart', icon: '❤️', get label() { return t('cond_heart'); } },
+    { id: 'cond_kidney_liver', icon: '🧪', get label() { return t('cond_kidney_liver'); } },
+    { id: 'cond_pregnancy', icon: '🌸', get label() { return t('cond_pregnancy'); } },
+    { id: 'cond_none', icon: '✖️', isNone: true, get label() { return t('cond_none'); } }
+  ],
+
+  // ----------------- Step 7b: Allergies (Multi-Select) -----------------
+  allergyOptions: [
+    { id: 'allergy_penicillin', icon: '💊', get label() { return t('allergy_penicillin'); } },
+    { id: 'allergy_painkillers', icon: '⚠️', get label() { return t('allergy_painkillers'); } },
+    { id: 'allergy_food_dust', icon: '🌾', get label() { return t('allergy_food_dust'); } },
+    { id: 'allergy_other', icon: '❗', get label() { return t('allergy_other'); } },
+    { id: 'allergy_none', icon: '✖️', isNone: true, get label() { return t('allergy_none'); } }
+  ],
+
+  // ----------------- Step 7c: Current Medicines (Multi-Select) -----------------
+  currentMedicineOptions: [
+    { id: 'curr_med_sugar', icon: '🩸', get label() { return t('curr_med_sugar'); } },
+    { id: 'curr_med_bp', icon: '🩺', get label() { return t('curr_med_bp'); } },
+    { id: 'curr_med_pain_fever', icon: '💊', get label() { return t('curr_med_pain_fever'); } },
+    { id: 'curr_med_inhaler', icon: '🌬️', get label() { return t('curr_med_inhaler'); } },
+    { id: 'curr_med_other', icon: '📝', get label() { return t('curr_med_other'); } },
+    { id: 'curr_med_none', icon: '✖️', isNone: true, get label() { return t('curr_med_none'); } }
   ],
 
   translations: typeof TRANSLATIONS !== 'undefined' ? TRANSLATIONS : {}
@@ -74,7 +90,14 @@ const IntakeConfig = {
 const IntakeState = {
   currentStep: 1, // 1 to 8
   totalSteps: 8,
-  language: 'en',
+  get language() {
+    return typeof appState !== 'undefined' ? appState.lang : 'en';
+  },
+  set language(code) {
+    if (typeof appState !== 'undefined') {
+      appState.lang = code;
+    }
+  },
   patient: {
     name: '',
     age: '',
@@ -83,23 +106,20 @@ const IntakeState = {
     email: ''
   },
   department: 'MED',
-  chiefComplaint: 'fever',
+  chiefComplaints: [], // Multi-select array of complaint IDs
+  chiefComplaint: '', // First selected complaint for compatibility
   customComplaint: '',
-  existingConditions: [],
+  existingConditions: [], // Array of condition IDs
+  allergies: [], // Array of allergy IDs
+  currentMedicines: [], // Array of current medicine IDs
   activeRedFlag: false,
 
   getT(key) {
-    if (typeof t === 'function') {
-      return t(key, this.language);
-    }
-    const lang = this.language || 'en';
-    const dict = IntakeConfig.translations[lang] || IntakeConfig.translations['en'];
-    return (dict && dict[key]) || (IntakeConfig.translations['en'] && IntakeConfig.translations['en'][key]) || key;
+    return typeof t === 'function' ? t(key, this.language) : key;
   },
 
   getVoiceLang() {
-    const found = IntakeConfig.languages.find(l => l.code === this.language);
-    return found ? found.voiceCode : 'en-IN';
+    return typeof appState !== 'undefined' ? appState.getVoiceLang() : 'en-IN';
   }
 };
 
@@ -116,13 +136,43 @@ const Intake = {
 
   init() {
     this.initSpeechRecognition();
+    this.bindKeyboardContinue();
+  },
+
+  // ----------------- Enter Key Triggers Continue When Enabled -----------------
+  bindKeyboardContinue() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if (typeof App === 'undefined' || App.currentView !== 'patient') return;
+      const active = document.activeElement;
+      if (!active) return;
+
+      // Let selectable option buttons or Back/action buttons handle their own Enter click
+      if (active.tagName === 'BUTTON' && !active.id.includes('continue')) {
+        return;
+      }
+      // Step 2 form handles submit natively via onsubmit
+      if (IntakeState.currentStep === 2 && active.closest('form')) {
+        return;
+      }
+
+      const step = IntakeState.currentStep;
+      const continueBtn = step <= 4
+        ? document.getElementById(`intake-continue-step-${step}`)
+        : document.getElementById('q-continue-btn');
+
+      if (continueBtn && !continueBtn.disabled) {
+        e.preventDefault();
+        continueBtn.click();
+      }
+    });
   },
 
   // ----------------- Debounced Voice Narration Helper -----------------
   speakDebounced(text) {
     if (!App.voiceEnabled || !text) return;
     const now = Date.now();
-    if (this._lastSpokenText === text && (now - this._lastSpokenTime) < 700) {
+    if (this._lastSpokenText === text && (now - this._lastSpokenTime) < 650) {
       return;
     }
     this._lastSpokenText = text;
@@ -186,6 +236,7 @@ const Intake = {
             IntakeState.patient.name = transcript;
           } else if (targetId === 'custom-complaint-input') {
             IntakeState.customComplaint = transcript;
+            this.updateStep4ContinueState();
           }
         }
       };
@@ -214,7 +265,6 @@ const Intake = {
       this.recognition.stop();
     } else {
       this.currentTargetInputId = targetInputId;
-      // Set recognition language to current selected language code (e.g. kn-IN, hi-IN)
       this.recognition.lang = IntakeState.getVoiceLang();
       try {
         this.recognition.start();
@@ -232,39 +282,34 @@ const Intake = {
   },
 
   // ----------------- Step Progression & View Switching -----------------
-  goToStep(step) {
+  goToStep(step, fromBack = false) {
     if (step < 1) step = 1;
     if (step > 8) step = 8;
     IntakeState.currentStep = step;
 
     this.updateProgressBar(step);
 
-    // Containers
     const intakeContainer = document.getElementById('intake-step-container');
     const chatContainer = document.getElementById('chat-window');
 
     if (step <= 4) {
-      // Intake screens
       if (intakeContainer) intakeContainer.style.display = 'block';
       if (chatContainer) chatContainer.style.display = 'none';
       this.renderIntakeScreen(step);
 
-      // Speak screen heading automatically when a new screen opens (respects mute toggle)
       if (App.voiceEnabled) {
         const heading = t(`step${step}Title`);
         setTimeout(() => App.speakText(heading, null, IntakeState.getVoiceLang()), 250);
       }
     } else {
-      // Triage questions & summary screens
       if (intakeContainer) intakeContainer.style.display = 'none';
       if (chatContainer) chatContainer.style.display = 'flex';
 
       if (typeof Triage !== 'undefined') {
-        Triage.handleFlowStep(step);
+        Triage.handleFlowStep(step, fromBack);
       }
     }
 
-    // Scroll smoothly to top of triage card
     const headerCard = document.querySelector('.triage-header-card');
     if (headerCard) {
       headerCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -274,7 +319,6 @@ const Intake = {
   nextStep() {
     const s = IntakeState.currentStep;
 
-    // Validation for Step 2 (Patient Details)
     if (s === 2) {
       const nameInput = document.getElementById('patient-name');
       const ageInput = document.getElementById('patient-age');
@@ -321,51 +365,44 @@ const Intake = {
       IntakeState.patient.email = email;
     }
 
-    // Capture Step 4 custom text if typed
     if (s === 4) {
-      const custom = document.getElementById('custom-complaint-input')?.value.trim();
-      if (custom) {
-        IntakeState.customComplaint = custom;
+      const custom = document.getElementById('custom-complaint-input')?.value.trim() || '';
+      IntakeState.customComplaint = custom;
+
+      if (IntakeState.chiefComplaints.length === 0 && !custom) {
+        return;
       }
 
-      // Check rule-based red flag immediately
-      const complaintObj = IntakeConfig.complaints.find(c => c.id === IntakeState.chiefComplaint);
-      if (complaintObj && complaintObj.redFlag) {
-        IntakeState.activeRedFlag = true;
-      }
+      IntakeState.chiefComplaint = IntakeState.chiefComplaints[0] || (custom ? 'something_else' : '');
+
+      // Check rule-based red flag across all selected complaints
+      IntakeState.activeRedFlag = IntakeState.chiefComplaints.some(id => {
+        const obj = IntakeConfig.complaints.find(c => c.id === id);
+        return obj && obj.redFlag;
+      });
     }
 
-    this.goToStep(s + 1);
+    this.goToStep(s + 1, false);
   },
 
   prevStep() {
     const s = IntakeState.currentStep;
     if (s > 1) {
-      this.goToStep(s - 1);
+      this.goToStep(s - 1, true);
     }
   },
 
   // ----------------- 8-Segment Progress Bar -----------------
   updateProgressBar(step) {
-    const labels = [
-      "1. Language",
-      "2. Details",
-      "3. Dept",
-      "4. Complaint",
-      "5. Character",
-      "6. Symptoms",
-      "7. History",
-      "8. Summary"
-    ];
-
     const stepTitleEl = document.getElementById('triage-step-title');
     if (stepTitleEl) {
-      stepTitleEl.textContent = `Step ${step} of 8: ${labels[step - 1].split('. ')[1]}`;
+      stepTitleEl.textContent = `${t('step_word')} ${step} ${t('of_word')} 8: ${t('prog_' + step)}`;
     }
 
     for (let i = 1; i <= 8; i++) {
       const seg = document.getElementById(`segment-${i}`);
       if (seg) {
+        seg.title = `${i}. ${t('prog_' + i)}`;
         seg.classList.remove('active', 'completed');
         if (i < step) {
           seg.classList.add('completed');
@@ -381,33 +418,40 @@ const Intake = {
     const container = document.getElementById('intake-step-container');
     if (!container) return;
 
+    const stepBadgeText = `${t('step_word')} ${step} ${t('of_word')} 8`;
+
     if (step === 1) {
-      // Step 1: Choose Language
+      // Step 1: Choose Language (Single-select)
       container.innerHTML = `
         <div class="intake-card">
           <div class="intake-card-header">
-            <div class="intake-step-badge">Step 1 of 8</div>
+            <div class="intake-step-badge">${stepBadgeText}</div>
             <h2 class="intake-title">${t('step1Title')}</h2>
             <p class="intake-subtitle">${t('step1Sub')}</p>
           </div>
 
           <div class="languages-grid">
-            ${IntakeConfig.languages.map(l => `
-              <div class="lang-card ${IntakeState.language === l.code ? 'selected' : ''}" 
-                   role="button" tabindex="0"
-                   aria-label="${l.name} (${l.native})"
-                   onclick="Intake.selectLanguage('${l.code}')"
-                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Intake.selectLanguage('${l.code}');}">
-                <div class="lang-native">${l.native}</div>
-                <div class="lang-english">${l.name}</div>
-                <div class="lang-check">${IntakeState.language === l.code ? '✓' : ''}</div>
-              </div>
-            `).join('')}
+            ${IntakeConfig.languages.map(l => {
+              const isSelected = IntakeState.language === l.code;
+              return `
+              <button type="button"
+                      class="lang-card ${isSelected ? 'selected' : ''}" 
+                      aria-pressed="${isSelected}"
+                      aria-label="${l.name} (${l.native})"
+                      onclick="Intake.selectLanguage('${l.code}')">
+                <div>
+                  <div class="lang-native">${l.native}</div>
+                  <div class="lang-english">${l.name}</div>
+                </div>
+                <div class="lang-check">${isSelected ? '✓' : ''}</div>
+              </button>
+              `;
+            }).join('')}
           </div>
 
           <div class="intake-nav-bar">
-            <button class="action-btn btn-outline" disabled>${t('btn_back')}</button>
-            <button class="action-btn btn-medicine" onclick="Intake.nextStep()">${t('btn_continue')}</button>
+            <button type="button" class="action-btn btn-outline" disabled>${t('btn_back')}</button>
+            <button type="button" id="intake-continue-step-1" class="action-btn btn-medicine" onclick="Intake.nextStep()">${t('btn_continue')}</button>
           </div>
         </div>
       `;
@@ -416,7 +460,7 @@ const Intake = {
       container.innerHTML = `
         <div class="intake-card">
           <div class="intake-card-header">
-            <div class="intake-step-badge">Step 2 of 8</div>
+            <div class="intake-step-badge">${stepBadgeText}</div>
             <h2 class="intake-title">${t('step2Title')}</h2>
             <p class="intake-subtitle">${t('step2Sub')}</p>
           </div>
@@ -430,9 +474,11 @@ const Intake = {
                 <input type="text" id="patient-name" placeholder="${t('namePlaceholder')}" 
                        value="${IntakeState.patient.name}" required 
                        style="width: 100%; padding-right: 2.8rem;"
-                       onfocus="Intake.onFieldFocus('name')" />
+                       onfocus="Intake.onFieldFocus('name')"
+                       oninput="IntakeState.patient.name = this.value" />
                 <button type="button" class="mic-input-btn" data-target="patient-name"
                         title="${t('btn_speak')}"
+                        aria-label="${t('btn_speak')}"
                         onclick="Intake.toggleVoiceInput('patient-name')">
                   🎙️
                 </button>
@@ -444,12 +490,14 @@ const Intake = {
                 <label for="patient-age">${t('ageLabel')} *</label>
                 <input type="number" id="patient-age" placeholder="${t('agePlaceholder')}" 
                        min="1" max="120" value="${IntakeState.patient.age || ''}" required 
-                       onfocus="Intake.onFieldFocus('age')" />
+                       onfocus="Intake.onFieldFocus('age')"
+                       oninput="IntakeState.patient.age = this.value" />
               </div>
               <div class="form-group">
                 <label for="patient-gender">${t('genderLabel')} *</label>
                 <select id="patient-gender" class="filter-select" style="width: 100%;"
-                        onfocus="Intake.onFieldFocus('gender')">
+                        onfocus="Intake.onFieldFocus('gender')"
+                        onchange="IntakeState.patient.gender = this.value">
                   <option value="Male" ${IntakeState.patient.gender === 'Male' ? 'selected' : ''}>${t('genderMale')}</option>
                   <option value="Female" ${IntakeState.patient.gender === 'Female' ? 'selected' : ''}>${t('genderFemale')}</option>
                   <option value="Other" ${IntakeState.patient.gender === 'Other' ? 'selected' : ''}>${t('genderOther')}</option>
@@ -462,30 +510,32 @@ const Intake = {
                 <label for="patient-mobile">${t('mobileLabel')} *</label>
                 <input type="tel" id="patient-mobile" placeholder="${t('mobilePlaceholder')}" 
                        value="${IntakeState.patient.mobile}" required 
-                       onfocus="Intake.onFieldFocus('mobile')" />
+                       onfocus="Intake.onFieldFocus('mobile')"
+                       oninput="IntakeState.patient.mobile = this.value" />
               </div>
               <div class="form-group">
                 <label for="patient-email">${t('emailLabel')}</label>
                 <input type="email" id="patient-email" placeholder="${t('emailPlaceholder')}" 
                        value="${IntakeState.patient.email}" 
-                       onfocus="Intake.onFieldFocus('email')" />
+                       onfocus="Intake.onFieldFocus('email')"
+                       oninput="IntakeState.patient.email = this.value" />
                 <span style="font-size: 0.75rem; color: var(--text-muted);">${t('emailHelp')}</span>
               </div>
             </div>
 
             <div class="intake-nav-bar">
               <button type="button" class="action-btn btn-outline" onclick="Intake.prevStep()">${t('btn_back')}</button>
-              <button type="submit" class="action-btn btn-medicine">${t('btn_continue')}</button>
+              <button type="submit" id="intake-continue-step-2" class="action-btn btn-medicine">${t('btn_continue')}</button>
             </div>
           </form>
         </div>
       `;
     } else if (step === 3) {
-      // Step 3: Choose Department
+      // Step 3: Choose Department (Single-select)
       container.innerHTML = `
         <div class="intake-card">
           <div class="intake-card-header">
-            <div class="intake-step-badge">Step 3 of 8</div>
+            <div class="intake-step-badge">${stepBadgeText}</div>
             <h2 class="intake-title">${t('step3Title')}</h2>
             <p class="intake-subtitle">${t('step3Sub')}</p>
           </div>
@@ -494,56 +544,64 @@ const Intake = {
             ${IntakeConfig.departments.map(d => {
               const deptName = t('dept_' + d.code + '_name');
               const deptDesc = t('dept_' + d.code + '_desc');
+              const isSelected = IntakeState.department === d.code;
               return `
-              <div class="dept-card ${IntakeState.department === d.code ? 'selected' : ''}"
-                   data-code="${d.code}"
-                   role="button" tabindex="0"
-                   aria-label="${deptName} - ${deptDesc}"
-                   onclick="Intake.selectDepartment('${d.code}', true)"
-                   onfocus="Intake.onCardFocus(t('dept_' + '${d.code}' + '_name'))"
-                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Intake.selectDepartment('${d.code}', true);}">
+              <button type="button"
+                      class="dept-card ${isSelected ? 'selected' : ''}"
+                      data-code="${d.code}"
+                      aria-pressed="${isSelected}"
+                      aria-label="${deptName} - ${deptDesc}"
+                      onclick="Intake.selectDepartment('${d.code}', true)"
+                      onfocus="Intake.onCardFocus(t('dept_' + '${d.code}' + '_name'))">
                 <div class="dept-icon">${d.icon}</div>
                 <div class="dept-info">
                   <div class="dept-code-tag">${d.code}</div>
                   <div class="dept-name">${deptName}</div>
                   <div class="dept-desc">${deptDesc}</div>
                 </div>
-                <div class="dept-check">${IntakeState.department === d.code ? '✓' : ''}</div>
-              </div>
+                <div class="dept-check">${isSelected ? '✓' : ''}</div>
+              </button>
               `;
             }).join('')}
           </div>
 
           <div class="intake-nav-bar">
-            <button class="action-btn btn-outline" onclick="Intake.prevStep()">${t('btn_back')}</button>
-            <button class="action-btn btn-medicine" onclick="Intake.nextStep()">${t('btn_continue')}</button>
+            <button type="button" class="action-btn btn-outline" onclick="Intake.prevStep()">${t('btn_back')}</button>
+            <button type="button" id="intake-continue-step-3" class="action-btn btn-medicine" onclick="Intake.nextStep()">${t('btn_continue')}</button>
           </div>
         </div>
       `;
     } else if (step === 4) {
-      // Step 4: Chief Complaint (16 cards + free-text + voice mic)
+      // Step 4: Chief Complaint (Multi-select + free-text + voice mic)
+      const canContinue = IntakeState.chiefComplaints.length > 0 || (IntakeState.customComplaint && IntakeState.customComplaint.trim().length > 0);
+
       container.innerHTML = `
         <div class="intake-card">
           <div class="intake-card-header">
-            <div class="intake-step-badge">Step 4 of 8</div>
+            <div class="intake-step-badge">${stepBadgeText}</div>
             <h2 class="intake-title">${t('step4Title')}</h2>
             <p class="intake-subtitle">${t('step4Sub')}</p>
+            <div class="hint-multi-select">✨ ${t('hint_multi_select')}</div>
           </div>
 
           <div class="complaints-grid">
             ${IntakeConfig.complaints.map(c => {
               const complaintLabel = t('complaint_' + c.id);
+              const isSelected = IntakeState.chiefComplaints.includes(c.id);
               return `
-              <div class="complaint-card ${IntakeState.chiefComplaint === c.id ? 'selected' : ''}"
-                   data-id="${c.id}"
-                   role="button" tabindex="0"
-                   aria-label="${complaintLabel}"
-                   onclick="Intake.selectComplaint('${c.id}', true)"
-                   onfocus="Intake.onCardFocus(t('complaint_' + '${c.id}'))"
-                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();Intake.selectComplaint('${c.id}', true);}">
-                <span class="complaint-icon">${c.icon}</span>
-                <span class="complaint-label">${complaintLabel}</span>
-              </div>
+              <button type="button"
+                      class="complaint-card ${isSelected ? 'selected' : ''}"
+                      data-id="${c.id}"
+                      aria-pressed="${isSelected}"
+                      aria-label="${complaintLabel}"
+                      onclick="Intake.toggleComplaint('${c.id}', true)"
+                      onfocus="Intake.onCardFocus(t('complaint_' + '${c.id}'))">
+                <span class="complaint-card-left">
+                  <span class="complaint-icon">${c.icon}</span>
+                  <span class="complaint-label">${complaintLabel}</span>
+                </span>
+                <span class="option-tick">${isSelected ? '✓' : ''}</span>
+              </button>
               `;
             }).join('')}
           </div>
@@ -559,9 +617,10 @@ const Intake = {
                      value="${IntakeState.customComplaint}"
                      style="width: 100%; padding: 0.8rem 2.8rem 0.8rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-main); font-size: 0.9rem;"
                      onfocus="Intake.onFieldFocus('customComplaint')"
-                     oninput="IntakeState.customComplaint = this.value" />
+                     oninput="IntakeState.customComplaint = this.value; Intake.updateStep4ContinueState();" />
               <button type="button" id="voice-input-btn" class="mic-input-btn" data-target="custom-complaint-input"
                       title="${t('btn_speak')}"
+                      aria-label="${t('btn_speak')}"
                       onclick="Intake.toggleVoiceInput('custom-complaint-input')">
                 🎙️
               </button>
@@ -570,8 +629,8 @@ const Intake = {
           </div>
 
           <div class="intake-nav-bar">
-            <button class="action-btn btn-outline" onclick="Intake.prevStep()">${t('btn_back')}</button>
-            <button class="action-btn btn-medicine" onclick="Intake.nextStep()">${t('btn_continue')}</button>
+            <button type="button" class="action-btn btn-outline" onclick="Intake.prevStep()">${t('btn_back')}</button>
+            <button type="button" id="intake-continue-step-4" class="action-btn btn-medicine" onclick="Intake.nextStep()" ${canContinue ? '' : 'disabled'}>${t('btn_continue')}</button>
           </div>
         </div>
       `;
@@ -579,46 +638,83 @@ const Intake = {
   },
 
   selectLanguage(code) {
-    IntakeState.language = code;
-    // Re-render current screen immediately in the chosen language
+    appState.lang = code;
+    if (typeof App.updateGlobalLanguageUI === 'function') {
+      App.updateGlobalLanguageUI();
+    }
     this.renderIntakeScreen(IntakeState.currentStep || 1);
     this.updateProgressBar(IntakeState.currentStep || 1);
-    // Announce title in newly selected language if voice enabled
     if (App.voiceEnabled) {
-      App.speakText(t('step1Title'), null, IntakeState.getVoiceLang());
+      App.speakText(t('step1Title'), null, appState.getVoiceLang());
     }
   },
 
   selectDepartment(code, fromUser = true) {
     IntakeState.department = code;
-    // Smooth in-place visual update for card selection
     const cards = document.querySelectorAll('.dept-card');
     cards.forEach(card => {
       const match = card.getAttribute('data-code') === code;
       card.classList.toggle('selected', match);
+      card.setAttribute('aria-pressed', match ? 'true' : 'false');
       const checkEl = card.querySelector('.dept-check');
       if (checkEl) checkEl.textContent = match ? '✓' : '';
     });
-    // Speak card name aloud on touch/click
     if (fromUser) {
       const deptName = t('dept_' + code + '_name');
       this.speakDebounced(deptName);
     }
   },
 
-  selectComplaint(id, fromUser = true) {
-    IntakeState.chiefComplaint = id;
-    // Smooth in-place visual update for card selection
+  toggleComplaint(id, fromUser = true) {
+    const idx = IntakeState.chiefComplaints.indexOf(id);
+    let wasSelected = false;
+
+    if (id === 'something_else') {
+      if (idx > -1) {
+        IntakeState.chiefComplaints = [];
+      } else {
+        IntakeState.chiefComplaints = ['something_else'];
+        wasSelected = true;
+      }
+    } else {
+      // Remove 'something_else' if selecting a real complaint
+      IntakeState.chiefComplaints = IntakeState.chiefComplaints.filter(x => x !== 'something_else');
+      const curIdx = IntakeState.chiefComplaints.indexOf(id);
+      if (curIdx > -1) {
+        IntakeState.chiefComplaints.splice(curIdx, 1);
+      } else {
+        IntakeState.chiefComplaints.push(id);
+        wasSelected = true;
+      }
+    }
+
+    IntakeState.chiefComplaint = IntakeState.chiefComplaints[0] || '';
+
     const cards = document.querySelectorAll('.complaint-card');
     cards.forEach(card => {
-      const match = card.getAttribute('data-id') === id;
-      card.classList.toggle('selected', match);
+      const cid = card.getAttribute('data-id');
+      const isSel = IntakeState.chiefComplaints.includes(cid);
+      card.classList.toggle('selected', isSel);
+      card.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+      const tickEl = card.querySelector('.option-tick');
+      if (tickEl) tickEl.textContent = isSel ? '✓' : '';
     });
-    // Speak card label aloud on touch/click
-    if (fromUser) {
+
+    this.updateStep4ContinueState();
+
+    // Speak card label ONLY when toggled ON (never on deselect)
+    if (fromUser && wasSelected) {
       const complaintLabel = t('complaint_' + id);
       this.speakDebounced(complaintLabel);
     }
+  },
+
+  updateStep4ContinueState() {
+    const btn = document.getElementById('intake-continue-step-4');
+    if (!btn) return;
+    const hasCard = IntakeState.chiefComplaints.length > 0;
+    const hasText = !!(IntakeState.customComplaint && IntakeState.customComplaint.trim().length > 0);
+    btn.disabled = !(hasCard || hasText);
   }
 };
 

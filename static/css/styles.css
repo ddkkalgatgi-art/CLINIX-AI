@@ -58,6 +58,11 @@
   /* Transitions */
   --transition-fast: 0.15s ease;
   --transition-normal: 0.25s ease;
+
+  /* Live Header ECG Pulse */
+  --ecg-track: rgba(13, 148, 136, 0.20);
+  --ecg-beam: #0d9488;
+  --live-dot: #10b981;
 }
 
 /* Eye-Care Night Mode (Deep tranquil indigo-slate) */
@@ -78,6 +83,11 @@ body.eye-care-dark {
 
   --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+  /* Live Header ECG Pulse (High contrast in night mode) */
+  --ecg-track: rgba(45, 212, 191, 0.24);
+  --ecg-beam: #2dd4bf;
+  --live-dot: #34d399;
 }
 
 /* Reset & Base Styles */
@@ -154,6 +164,129 @@ body {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+body.eye-care-dark .brand-badge {
+  background-color: rgba(45, 212, 191, 0.16);
+  color: #5eead4;
+}
+
+/* Live Animated Header Heartbeat / ECG Pulse */
+.header-pulse-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: 0.25rem;
+  flex-shrink: 0;
+}
+
+.ecg-svg {
+  display: block;
+  width: 64px;
+  height: 24px;
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.ecg-track {
+  stroke: var(--ecg-track);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ecg-pulse {
+  stroke: var(--ecg-beam);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 30 100;
+  stroke-dashoffset: 30;
+  animation: ecgSweep 1.4s linear infinite;
+}
+
+@keyframes ecgSweep {
+  0% {
+    stroke-dashoffset: 30;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--live-dot);
+  flex-shrink: 0;
+  animation: liveDotBeat 1.4s ease-out infinite;
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--live-dot);
+  opacity: 0;
+  transform: scale(0.6);
+  animation: liveBeatRing 1.4s ease-out infinite;
+}
+
+@keyframes liveDotBeat {
+  0%, 34% {
+    transform: scale(1);
+  }
+  44% {
+    transform: scale(1.22);
+  }
+  58%, 100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes liveBeatRing {
+  0%, 34% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  42% {
+    transform: scale(0.8);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecg-pulse {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+  .live-dot {
+    animation: none;
+  }
+  .live-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .ecg-svg {
+    display: none;
+  }
+  .brand-text h1 {
+    font-size: 1.08rem;
+  }
 }
 
 .brand-subtitle {
@@ -200,6 +333,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -285,21 +419,29 @@ body {
 /* 2 Portal Hero Cards */
 .portals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.8rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
   width: 100%;
-  max-width: 900px;
+  max-width: 720px;
+}
+
+@media (max-width: 640px) {
+  .portals-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .portal-hero-card {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-xl);
-  padding: 2.2rem 1.8rem;
-  text-align: left;
+  padding: 2rem 1.6rem;
+  text-align: center;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
   box-shadow: var(--shadow-md);
   transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
   cursor: pointer;
@@ -330,14 +472,13 @@ body {
 }
 
 .portal-card-icon {
-  width: 58px;
-  height: 58px;
+  width: 60px;
+  height: 60px;
   border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.8rem;
-  margin-bottom: 1.4rem;
+  font-size: 1.9rem;
 }
 
 .portal-hero-card.patient .portal-card-icon {
@@ -350,50 +491,34 @@ body {
   color: #4f46e5;
 }
 
+body.eye-care-dark .portal-hero-card.patient .portal-card-icon {
+  background: rgba(20, 184, 166, 0.20);
+  color: #5eead4;
+}
+
+body.eye-care-dark .portal-hero-card.doctor .portal-card-icon {
+  background: rgba(99, 102, 241, 0.22);
+  color: #a5b4fc;
+}
+
 .portal-hero-card h3 {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
+  margin: 0;
   color: var(--text-main);
-}
-
-.portal-hero-card p {
-  font-size: 0.92rem;
-  color: var(--text-muted);
-  line-height: 1.5;
-  margin-bottom: 1.5rem;
-}
-
-.portal-card-features {
-  list-style: none;
-  margin-bottom: 1.8rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.portal-card-features li {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.portal-card-features li svg {
-  color: var(--primary);
-  flex-shrink: 0;
 }
 
 .portal-enter-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1.4rem;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 240px;
+  padding: 0.8rem 1.3rem;
   border-radius: var(--radius-md);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   border: none;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -687,13 +812,45 @@ body {
   border-radius: var(--radius-md);
   padding: 0.85rem 1rem;
   text-align: left;
+  font-family: inherit;
+  width: 100%;
   cursor: pointer;
   display: flex;
   align-items: flex-start;
+  justify-content: space-between;
   gap: 0.75rem;
   transition: all var(--transition-fast);
   color: var(--text-main);
   box-shadow: var(--shadow-sm);
+}
+
+.option-btn-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.option-tick {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: transparent;
+  transition: all var(--transition-fast);
+}
+
+.option-btn.selected .option-tick,
+.complaint-card.selected .option-tick {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }
 
 .option-btn:hover {
@@ -707,6 +864,93 @@ body {
   border-color: var(--primary);
   background: #ccfbf1;
   color: #0f766e;
+}
+
+.option-btn.selected .option-desc {
+  color: #115e59;
+}
+
+body.eye-care-dark .option-btn.selected,
+body.eye-care-dark .lang-card.selected,
+body.eye-care-dark .dept-card.selected,
+body.eye-care-dark .complaint-card.selected {
+  background: #134e4a;
+  color: #f0fdfa;
+  border-color: #2dd4bf;
+}
+
+body.eye-care-dark .option-btn.selected .option-desc,
+body.eye-care-dark .lang-card.selected .lang-english,
+body.eye-care-dark .lang-card.selected .lang-native,
+body.eye-care-dark .dept-card.selected .dept-name,
+body.eye-care-dark .dept-card.selected .dept-desc,
+body.eye-care-dark .complaint-card.selected .complaint-label {
+  color: #f0fdfa;
+}
+
+.hint-multi-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-subtle);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  margin-top: 0.45rem;
+  width: fit-content;
+}
+
+body.eye-care-dark .hint-multi-select {
+  background: rgba(20, 184, 166, 0.18);
+  color: #5eead4;
+}
+
+.chat-history-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px dashed var(--border-light);
+}
+
+.chat-bubble-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.84rem;
+}
+
+.chat-bubble-q {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.chat-bubble-a {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.secondary-possible-box {
+  background: var(--accent-warm);
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  border-radius: var(--radius-md);
+  padding: 0.7rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+body.eye-care-dark .secondary-possible-box {
+  background: rgba(217, 119, 6, 0.2);
+  border-color: #d97706;
+  color: #fde68a;
 }
 
 .option-icon {
@@ -1363,13 +1607,14 @@ body {
 /* ---------------- Responsive Styles ---------------- */
 @media (max-width: 768px) {
   .navbar {
-    padding: 0.8rem 1rem;
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+  .brand-subtitle {
+    display: none;
   }
   .landing-title {
     font-size: 1.8rem;
-  }
-  .portal-tab-btn span {
-    display: none;
   }
   .form-row {
     grid-template-columns: 1fr;
@@ -1484,6 +1729,9 @@ body {
   border-radius: var(--radius-lg);
   padding: 1.2rem 1.1rem;
   cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1548,6 +1796,9 @@ body {
   border-radius: var(--radius-lg);
   padding: 1rem 1.1rem;
   cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
   display: flex;
   align-items: flex-start;
   gap: 0.9rem;
@@ -1634,11 +1885,21 @@ body {
   border-radius: var(--radius-md);
   padding: 0.9rem 0.85rem;
   cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.65rem;
   transition: all var(--transition-fast);
   box-shadow: var(--shadow-sm);
+}
+
+.complaint-card-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .complaint-card:hover {

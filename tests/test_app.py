@@ -85,6 +85,56 @@ def test_full_flow():
     remove_doctor(doc["id"])
     assert list_doctors()["count"] == 0
 
+    # 9. Multi-select merged categories & lang field
+    merged_q = chat_next(TriageStepRequest(
+        history=[{"question": "Primary", "selected": ["cat_fever", "cat_respiratory"]}],
+        current_step=1,
+        selected_id=["cat_fever", "cat_respiratory"],
+        lang="kn"
+    ))["data"]
+    assert merged_q["type"] == "question"
+    assert merged_q["is_multi_select"] is True
+    opt_ids = [o["id"] for o in merged_q["options"]]
+    assert "fever_sudden_high" in opt_ids
+    assert "resp_dry_throat" in opt_ids
+    assert opt_ids[-1] == "opt_none"
+
+    # 10. Multi-condition scoring & close secondary condition ("also possible")
+    close_summary = chat_next(TriageStepRequest(
+        history=[
+            {"question": "Q1", "selected": ["cat_fever", "cat_respiratory"]},
+            {"question": "Q2", "selected": ["fever_sudden_high", "resp_dry_throat"]},
+            {"question": "Q3", "selected": ["sym_retro_orbital", "sym_tonsil_spots", "opt_none"]}
+        ],
+        current_step=4,
+        selected_id=["sev_significant"],
+        lang="hi"
+    ))["data"]
+    assert close_summary["type"] == "summary"
+    assert close_summary["condition_id"] in ("diag_dengue", "diag_pharyngitis")
+    assert close_summary.get("secondary_condition_id") in ("diag_dengue", "diag_pharyngitis")
+    assert "opt_none" not in close_summary["identified_symptom_ids"]
+
+    # 11. Red-flag check across combined selections (chest_pain + sweating)
+    rf_summary = chat_next(TriageStepRequest(
+        history=[{"question": "Q3", "selected": ["sym_sweat_lightheaded"]}],
+        current_step=4,
+        selected_id=["sev_significant"],
+        patient={"chief_complaints": ["chest_pain"]}
+    ))["data"]
+    assert rf_summary["urgency_badge"] == "emergency"
+    assert rf_summary["red_flag_triggered"] is True
+    assert rf_summary["medicines_available"] is False
+
+    # 12. Medicine safety alerts for allergies & current meds
+    med_alerts = request_medicine(MedicineRequest(
+        summary=summary,
+        lang="ta",
+        patient={"allergies": ["allergy_painkillers"], "current_medicines": ["curr_med_pain_fever"]}
+    ))["data"]
+    assert "med_alert_nsaid_allergy" in med_alerts["safety_alert_ids"]
+    assert "med_alert_duplicate_pcm" in med_alerts["safety_alert_ids"]
+
     print("ALL TESTS IN test_app.py PASSED! ✨")
 
 if __name__ == "__main__":
