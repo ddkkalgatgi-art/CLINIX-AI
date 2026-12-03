@@ -1085,7 +1085,7 @@ const Triage = {
       const nextStepText = med.next_step_id ? t(med.next_step_id, null, med.next_step) : med.next_step;
       if (nextStepText) {
         listContainer.innerHTML += `
-          <div style="font-size: 0.85rem; color: #4338ca; background: #e0e7ff; padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-top: 0.6rem;">
+          <div style="font-size: 0.85rem; color: var(--accent-text); background: var(--accent-tint); border: 1px solid var(--accent-border); padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-top: 0.6rem;">
             <strong>${t('med_rec_label')}</strong> ${nextStepText}
           </div>
         `;
@@ -1094,7 +1094,7 @@ const Triage = {
   },
 
   goToDoctorsWithSummary() {
-    App.showView('doctor');
+    App.showView('doctor', { fromSummary: true });
   },
 
   copySummaryText() {

@@ -179,7 +179,15 @@ const TRANSLATIONS = {
     redFlagTitle: "🚨 Urgent Medical Warning",
     redFlagText: "Your symptoms need urgent medical help. Please call 108 / 112 or go to the nearest hospital right away.",
     redFlagCall: "📞 Call Emergency (108)",
-    redFlagProceed: "Proceed with Checkup"
+    redFlagProceed: "Proceed with Checkup",
+    img_patient_alt: "Patient sign-in healthcare illustration",
+    img_doctor_alt: "Doctor sign-in medical specialist illustration",
+    landing_welcome_title: "Welcome to Clinix AI",
+    landing_welcome_sub: "Simple symptom check and nearby doctors in your language.",
+    back_to_start: "← Back to start",
+    confirm_back_start: "Go back to start? Your answers will be lost.",
+    btn_cancel: "Cancel",
+    btn_ok: "OK"
   },
 
   // =========================================================================
@@ -311,7 +319,15 @@ const TRANSLATIONS = {
     redFlagTitle: "🚨 आपातकालीन चेतावनी",
     redFlagText: "आपके लक्षण किसी आपातकालीन स्थिति का संकेत हो सकते हैं। कृपया तुरंत 108 पर कॉल करें या नजदीकी अस्पताल जाएं।",
     redFlagCall: "📞 108 पर कॉल करें",
-    redFlagProceed: "जांच जारी रखें"
+    redFlagProceed: "जांच जारी रखें",
+    img_patient_alt: "रोगी साइन-इन स्वास्थ्य देखभाल चित्र",
+    img_doctor_alt: "डॉक्टर साइन-इन चिकित्सा विशेषज्ञ चित्र",
+    landing_welcome_title: "Clinix AI में आपका स्वागत है",
+    landing_welcome_sub: "आपकी भाषा में आसान लक्षण जांच और पास के डॉक्टर।",
+    back_to_start: "← शुरुआत पर लौटें",
+    confirm_back_start: "शुरुआत पर लौटें? आपके उत्तर मिट जाएंगे।",
+    btn_cancel: "रद्द करें",
+    btn_ok: "ठीक है"
   },
 
   // =========================================================================
@@ -443,7 +459,15 @@ const TRANSLATIONS = {
     redFlagTitle: "🚨 அவசர மருத்துவ எச்சரிக்கை",
     redFlagText: "உடனடி அவசர சிகிச்சை தேவைப்படலாம். தயவுசெய்து 108 ஐ அழைக்கவும் அல்லது மருத்துவமனைக்குச் செல்லவும்.",
     redFlagCall: "📞 108 ஐ அழைக்கவும்",
-    redFlagProceed: "மதிப்பீட்டைத் தொடரவும்"
+    redFlagProceed: "மதிப்பீட்டைத் தொடரவும்",
+    img_patient_alt: "நோயாளி உள்நுழைவு மருத்துவ படம்",
+    img_doctor_alt: "மருத்துவர் உள்நுழைவு நிபுணர் படம்",
+    landing_welcome_title: "Clinix AI-க்கு வரவேற்கிறோம்",
+    landing_welcome_sub: "உங்கள் மொழியில் எளிய அறிகுறி பரிசோதனை மற்றும் அருகிலுள்ள மருத்துவர்கள்.",
+    back_to_start: "← தொடக்கத்திற்குச் செல்லவும்",
+    confirm_back_start: "தொடக்கத்திற்குச் செல்லவா? உங்கள் பதில்கள் அழிந்துவிடும்.",
+    btn_cancel: "ரத்து செய்",
+    btn_ok: "சரி"
   },
 
   // =========================================================================
@@ -575,7 +599,15 @@ const TRANSLATIONS = {
     redFlagTitle: "🚨 అత్యవసర వైద్య హెచ్చరిక",
     redFlagText: "మీ లక్షణాలు అత్యవసర పరిస్థితిని సూచించవచ్చు. దయచేసి వెంటనే 108 కు కాల్ చేయండి లేదా ఆసుపత్రికి వెళ్ళండి.",
     redFlagCall: "📞 108 కు కాల్ చేయండి",
-    redFlagProceed: "పరీక్షను కొనసాగించండి"
+    redFlagProceed: "పరీక్షను కొనసాగించండి",
+    img_patient_alt: "రోగి సైన్-ఇన్ ఆరోగ్య సంరక్షణ చిత్రం",
+    img_doctor_alt: "వైద్యుల సైన్-ఇన్ నిపుణుల చిత్రం",
+    landing_welcome_title: "Clinix AIకి స్వాగతం",
+    landing_welcome_sub: "మీ భాషలో సులభమైన లక్షణాల పరీక్ష మరియు దగ్గరలోని వైద్యులు.",
+    back_to_start: "← ప్రారంభానికి వెళ్ళండి",
+    confirm_back_start: "ప్రారంభానికి వెళ్ళాలా? మీ సమాధానాలు పోతాయి.",
+    btn_cancel: "రద్దు చేయండి",
+    btn_ok: "సరే"
   },
 
   // =========================================================================
@@ -707,7 +739,15 @@ const TRANSLATIONS = {
     redFlagTitle: "🚨 জরুরি চিকিৎসা সতর্কতা",
     redFlagText: "আপনার লক্ষণগুলো জরুরি চিকিৎসার প্রয়োজন হতে পারে। অনুগ্রহ করে ১০৮ নম্বরে ফোন করুন বা নিকটস্থ হাসপাতালে যান।",
     redFlagCall: "📞 ১০৮ নম্বরে কল করুন",
-    redFlagProceed: "পরীক্ষা চালিয়ে যান"
+    redFlagProceed: "পরীক্ষা চালিয়ে যান",
+    img_patient_alt: "রোগী সাইন-ইন স্বাস্থ্যসেবা চিত্র",
+    img_doctor_alt: "ডাক্তার সাইন-ইন বিশেষজ্ঞ চিত্র",
+    landing_welcome_title: "Clinix AI-এ আপনাকে স্বাগতম",
+    landing_welcome_sub: "আপনার ভাষায় সহজ উপসর্গ পরীক্ষা এবং কাছের ডাক্তার।",
+    back_to_start: "← শুরুতে ফিরে যান",
+    confirm_back_start: "শুরুতে ফিরে যাবেন? আপনার উত্তরগুলো মুছে যাবে।",
+    btn_cancel: "বাতিল",
+    btn_ok: "ঠিক আছে"
   },
 
   // =========================================================================
@@ -839,7 +879,15 @@ const TRANSLATIONS = {
     redFlagTitle: "🚨 तातडीचा वैद्यकीय इशारा",
     redFlagText: "तुमची लक्षणे तातडीच्या उपचाराची गरज दर्शवत आहेत. कृपया लगेच १०८ वर कॉल करा किंवा जवळच्या दवाखान्यात जा.",
     redFlagCall: "📞 १०८ वर कॉल करा",
-    redFlagProceed: "तपासणी सुरू ठेवा"
+    redFlagProceed: "तपासणी सुरू ठेवा",
+    img_patient_alt: "रुग्ण साइन-इन आरोग्य तपासणी चित्र",
+    img_doctor_alt: "डॉक्टर साइन-इन वैद्यकीय तज्ज्ञ चित्र",
+    landing_welcome_title: "Clinix AI मध्ये आपले स्वागत आहे",
+    landing_welcome_sub: "तुमच्या भाषेत सोपी लक्षण तपासणी आणि जवळचे डॉक्टर.",
+    back_to_start: "← सुरुवातीला जा",
+    confirm_back_start: "सुरुवातीला जायचे का? तुमची उत्तरे पुसली जातील.",
+    btn_cancel: "रद्द करा",
+    btn_ok: "ठीक आहे"
   },
 
   // =========================================================================
@@ -971,7 +1019,15 @@ const TRANSLATIONS = {
     redFlagTitle: "🚨 ತುರ್ತು ವೈದ್ಯಕೀಯ ಎಚ್ಚರಿಕೆ",
     redFlagText: "ನಿಮ್ಮ ಲಕ್ಷಣಗಳು ತುರ್ತು ವೈದ್ಯಕೀಯ ನೆರವಿನ ಅಗತ್ಯವನ್ನು ಸೂಚಿಸುತ್ತವೆ. ದಯವಿಟ್ಟು ತಕ್ಷಣವೇ 108 ಕ್ಕೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ಆಸ್ಪತ್ರೆಗೆ ಭೇಟಿ ನೀಡಿ.",
     redFlagCall: "📞 108 ಕ್ಕೆ ಕರೆ ಮಾಡಿ",
-    redFlagProceed: "ತಪಾಸಣೆ ಮುಂದುವರಿಸಿ"
+    redFlagProceed: "ತಪಾಸಣೆ ಮುಂದುವರಿಸಿ",
+    img_patient_alt: "ರೋಗಿ ಸೈನ್-ಇನ್ ಆರೋಗ್ಯ ಸೇವಾ ಚಿತ್ರ",
+    img_doctor_alt: "ವೈದ್ಯರ ಸೈನ್-ಇನ್ ತಜ್ಞರ ಚಿತ್ರ",
+    landing_welcome_title: "Clinix AI ಗೆ ಸುಸ್ವಾಗತ",
+    landing_welcome_sub: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಸುಲಭ ಲಕ್ಷಣಗಳ ತಪಾಸಣೆ ಮತ್ತು ಹತ್ತಿರದ ವೈದ್ಯರು.",
+    back_to_start: "← ಆರಂಭಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+    confirm_back_start: "ಆರಂಭಕ್ಕೆ ಹಿಂತಿರುಗಬೇಕೆ? ನಿಮ್ಮ ಉತ್ತರಗಳು ಅಳಿಸಿಹೋಗುತ್ತವೆ.",
+    btn_cancel: "ರದ್ದುಮಾಡಿ",
+    btn_ok: "ಸರಿ"
   }
 };
 

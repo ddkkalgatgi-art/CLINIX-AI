@@ -399,6 +399,11 @@ const Intake = {
       stepTitleEl.textContent = `${t('step_word')} ${step} ${t('of_word')} 8: ${t('prog_' + step)}`;
     }
 
+    const splitCard = document.getElementById('patient-split-card');
+    if (splitCard) {
+      splitCard.classList.toggle('panel-hidden', step > 2);
+    }
+
     for (let i = 1; i <= 8; i++) {
       const seg = document.getElementById(`segment-${i}`);
       if (seg) {
